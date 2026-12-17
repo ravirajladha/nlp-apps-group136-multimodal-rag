@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bird Guide RAG · Group 136</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <div>
+    <h1>Bird Guide RAG</h1>
+    <p class="sub">Multimodal question answering over illustrated field guides and bird reports · Group 136</p>
+  </div>
+  <div id="stats" class="stats">loading…</div>
+</header>
+
+<section class="controls">
+  <form id="ask">
+    <input id="q" type="text" placeholder="Ask about a bird, e.g. What does a scarlet tanager look like?" autocomplete="off" required>
+    <div class="row">
+      <fieldset class="filter" aria-label="Modality filter">
+        <label><input type="radio" name="mod" value="all" checked> All modalities</label>
+        <label><input type="radio" name="mod" value="text"> Text only</label>
+        <label><input type="radio" name="mod" value="visual"> Images &amp; charts only</label>
+      </fieldset>
+      <button type="submit" id="askBtn">Ask</button>
+    </div>
+  </form>
+
+  <div class="side">
+    <label id="drop" class="drop">
+      <input id="files" type="file" multiple accept=".pdf,.txt,.png,.jpg,.jpeg,.webp">
+      <span><b>Upload files</b> (.pdf, .txt, images; several at once) or drop them here</span>
+    </label>
+    <div id="upStatus" class="muted"></div>
+    <div class="export">
+      Session: <span id="sessInfo">0 questions</span>
+      <a href="/api/export?fmt=json" class="btn small">Export JSON</a>
+      <a href="/api/export?fmt=csv" class="btn small">Export CSV</a>
+      <button type="button" id="clearSess" class="btn small ghost">Clear</button>
+    </div>
+  </div>
+</section>
+
+<main>
+  <section class="col" id="answerCol">
+    <h2>Synthesized answer</h2>
+    <div id="answer" class="card empty">Ask a question to see an answer built from text and images.</div>
+    <div id="attr" class="attr" hidden>
+      <div class="bar"><span id="barText"></span><span id="barVis"></span></div>
+      <div id="attrLabel" class="muted"></div>
+    </div>
+    <div id="timing" class="muted"></div>
+  </section>
+
+  <section class="col" id="evidenceCol">
+    <h2>Retrieved evidence</h2>
+    <div id="evidence"><div class="card empty">Text excerpts, tables and image thumbnails appear here with their similarity scores.</div></div>
+  </section>
+</main>
+
+<dialog id="viewer"><img id="viewerImg" alt=""><p id="viewerCap"></p><form method="dialog"><button class="btn small">Close</button></form></dialog>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

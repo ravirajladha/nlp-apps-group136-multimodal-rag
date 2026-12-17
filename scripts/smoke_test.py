@@ -73,7 +73,7 @@ def main():
     t = time.time()
     for f in files:
         chunks = parse_file(f, WORK / "images")
-        print(f"{f.name:26s} -> {index.add(chunks)}")
+        print(f"{f.name:26s} -> {index.add(chunks, captions=False)}")
     print(f"indexed in {time.time() - t:.1f}s, stats: {index.stats()}\n")
 
     checks = [("Why do owls fly silently?", "all", "text"),

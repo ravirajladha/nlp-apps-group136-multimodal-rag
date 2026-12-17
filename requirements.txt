@@ -10,5 +10,6 @@ fastapi
 uvicorn[standard]
 python-multipart
 google-genai
+openai
 python-dotenv
 reportlab

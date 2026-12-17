@@ -10,19 +10,19 @@
 - [x] Theme: bird field guides + bird reports (25 files, 4 types), `scripts/fetch_data.py` + `manifest.csv`
 - [x] Full index built: 1,148 text/table chunks + 170 images in ~6 min on a laptop CPU
 
-## Phase 2 — Retrieval quality + answers (18-Dec)
-- [ ] Filter fake tables (pdfplumber turns text boxes into tables): keep ≥2 columns, ≥50% filled cells, short cells
-- [ ] Drop decorative/near-full-page/blank images; downscale large images to ≤1024 px
-- [ ] Image captions from Gemini at ingest; image score = CLIP score + caption-text score
-- [ ] Snap chunk overlap to word boundaries
-- [ ] Rank each modality separately (CLIP and MiniLM scores are on different scales)
-- [ ] Gemini answer with citations `[T1] [I2]`
-- [ ] Modality filter: All / Text only / Images & charts only
-- [ ] Export Q&A session (JSON + CSV) with % of cited sources that were text vs visual
+## Phase 2 — Retrieval quality + answers ✅
+- [x] Filter fake tables (pdfplumber turns text boxes into tables): keep ≥2 columns, ≥50% filled cells, short cells
+- [x] Drop decorative/near-full-page/blank images; downscale large images to ≤1024 px
+- [x] Image captions from Gemini at ingest; image score = CLIP score + caption-text score
+- [x] Snap chunk overlap to word boundaries
+- [x] Rank each modality separately (CLIP and MiniLM scores are on different scales)
+- [x] Gemini answer with citations `[T1] [I2]`
+- [x] Modality filter: All / Text only / Images & charts only
+- [x] Export Q&A session (JSON + CSV) with % of cited sources that were text vs visual
 
 ## Phase 3 — Web app + integration (18/19-Dec)
-- [ ] FastAPI endpoints: upload (bulk), query, export, serve images
-- [ ] Two-column page: answer left; text excerpts, thumbnails, tables and similarity scores right
+- [x] FastAPI endpoints: upload (bulk), query, export, serve images
+- [x] Two-column page: answer left; text excerpts, thumbnails, tables and similarity scores right
 - [ ] Full-flow screenshots for the report
 
 ## Phase 4 — Reports + submission (19/20-Dec)

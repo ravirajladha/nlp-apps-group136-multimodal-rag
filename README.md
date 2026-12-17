@@ -33,11 +33,19 @@ pip install -r requirements.txt
 
 python scripts/smoke_test.py      # 1. tiny self-made files, checks the pipeline end to end (~2 min first time: model download)
 python scripts/fetch_data.py      # 2. downloads the real dataset into data/corpus/ (+ manifest.csv)
-python scripts/ingest_corpus.py   # 3. builds the vector index in data/index/ (~6 min on a laptop CPU)
+python scripts/ingest_corpus.py   # 3. builds the vector index in data/index/ (+ Gemini image captions, ~20 min first time)
+python -m uvicorn app.main:app --port 8000   # 4. open http://localhost:8000
 ```
 
-For answer generation (coming in Phase 2) put a free Gemini key in `app/.env`:
-`GEMINI_API_KEY=...` (get one at https://aistudio.google.com/apikey). `.env` is git-ignored, never commit keys.
+Step 3 and the app need a free Gemini key in `app/.env` (get one at https://aistudio.google.com/apikey):
+
+```
+GEMINI_API_KEY=...
+GEMINI_MODEL=gemini-3.5-flash   # optional, this is the default
+```
+
+`.env` is git-ignored, never commit keys. Captions are cached in `data/index/caption_cache.json`, so a rebuild
+doesn't call Gemini again. Without a key the app still retrieves evidence; it just can't write the answer.
 
 ---
 
@@ -62,14 +70,19 @@ Data is not committed to git (size), only the script that fetches it.
         │
    app/parsing.py ── PyMuPDF: page text + embedded images     pdfplumber: tables → markdown
         │
-   chunks: text (800 chars, 150 overlap) │ table (1 table = 1 chunk) │ image (1 image = 1 chunk + caption)
+   filters: real tables only (≥2 cols, ≥50% filled, short cells) │ drop blank / banner / full-page-background images
         │
-   app/index.py ── text & tables → all-MiniLM-L6-v2 (384-d) ─┐
-                   images        → CLIP ViT-B/32   (512-d) ─┴─ FAISS IndexFlatIP (cosine), metadata JSON
+   chunks: text (800 chars, 150 overlap, word-aligned) │ table (1 table = 1 chunk) │ image (1 image = 1 chunk, ≤1024 px)
         │
-   query → MiniLM (text space) + CLIP text encoder (image space) → top text chunks + top images
+   app/index.py ── text & tables   → all-MiniLM-L6-v2 (384-d) ─┐
+                   image pixels    → CLIP ViT-B/32   (512-d) ─┼─ FAISS IndexFlatIP (cosine), metadata JSON
+                   image captions  → all-MiniLM-L6-v2 (384-d) ─┘   (caption written by Gemini at ingest)
         │
-   vision LLM (Gemini) → answer citing [T1] [I2] … → UI (two columns) + export with text-vs-visual %
+   query → text hits ranked by MiniLM │ image hits ranked by CLIP score + caption score (each modality on its own scale)
+        │
+   app/llm.py ── Gemini gets text + the actual images → answer citing [T1] [I2] …
+        │
+   app/main.py (FastAPI) → app/static (two-column UI) + session export (JSON/CSV) with text-vs-visual %
 ```
 
 | Choice | Why |
@@ -77,13 +90,15 @@ Data is not committed to git (size), only the script that fetches it.
 | Text chunks 800 chars, 150 overlap | ≈ one species entry / one report paragraph; overlap keeps sentences that cross a border findable |
 | Tables kept whole as markdown | splitting a table separates numbers from their headers |
 | CLIP for images | puts pictures and sentences in one space, so a typed question can find a painted plate directly |
+| Image score = CLIP + caption score | CLIP knows what a picture looks like but can't read chart labels or names; the Gemini caption can |
 | Two embedding spaces | CLIP's text side only reads 77 tokens, too short for paragraphs; MiniLM is better for prose |
 | FAISS flat (exact) index | a few thousand vectors → exact search is < 5 ms, no recall loss; ChromaDB/Qdrant native parts have no Windows-ARM64 wheels |
 
 ## Repo layout
 
 ```
-app/        parsing.py (files → chunks), index.py (embeddings + FAISS search)   [API + UI coming]
+app/        parsing.py (files → chunks), index.py (embeddings + FAISS search), llm.py (Gemini),
+            session.py (Q&A log + export), main.py (FastAPI), static/ (HTML/CSS/JS UI)
 scripts/    smoke_test.py, fetch_data.py, ingest_corpus.py
 docs/       ASSIGNMENT.md (brief), TASKS.md (team board)
 reports/    Task A, Task B, literature survey (PDFs at the end)
