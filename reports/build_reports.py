@@ -409,7 +409,9 @@ python -m pytest tests -q          # tests (set LIVE_LLM=1 to include one real L
              ("03_all_modalities.png", "<i>All modalities</i>: the answer (left) cites text [T#] and the painted "
               "plate [I#]; evidence (right) shows excerpts, thumbnails, similarity scores and the text vs visual "
               "attribution bar."),
-             ("04_text_only.png", "<i>Text only</i> filter: only prose chunks are retrieved and cited (100% text)."),
+             ("04_text_only.png", "<i>Text only</i> filter: only prose chunks are retrieved and cited (100% text). "
+              "Species-aware chunking at work (challenge 7): the second chunk is labelled [American Magpie], so "
+              "the answer no longer gives the magpie's food as the phoebe's and says the food is not stated."),
              ("05_images_charts_only.png", "<i>Images &amp; charts only</i>: tables (rendered as HTML) and "
               "charts/photos from the bird reports, with CLIP + caption scores."),
              ("06_image_viewer.png", "Clicking a thumbnail opens the full image with its caption."),
@@ -623,7 +625,7 @@ GROUP BY habitat ORDER BY decreasing_species DESC;"""),
 # =================================================================== LITERATURE SURVEY
 
 PAPERS = [
-    dict(key="Radford2021", short="CLIP", area="Vision-language embeddings",
+    dict(key="Radford2021", short="CLIP", by="Ravi Raj Ladha", area="Vision-language embeddings",
          ref="A. Radford, J. W. Kim, C. Hallacy, A. Ramesh, G. Goh, S. Agarwal, G. Sastry, A. Askell, P. Mishkin, "
              "J. Clark, G. Krueger, I. Sutskever. <i>Learning Transferable Visual Models From Natural Language "
              "Supervision.</i> ICML 2021. arXiv:2103.00020.",
@@ -643,7 +645,7 @@ PAPERS = [
          use="Our image space is CLIP ViT-B/32: a typed question retrieves painted plates directly. Its known "
              "weaknesses (no reading of chart labels, 77-token text side) are why we add LLM captions and "
              "use MiniLM for prose."),
-    dict(key="Zhai2023", short="SigLIP", area="Vision-language embeddings",
+    dict(key="Zhai2023", short="SigLIP", by="Rajendra Prasad J", area="Vision-language embeddings",
          ref="X. Zhai, B. Mustafa, A. Kolesnikov, L. Beyer. <i>Sigmoid Loss for Language Image Pre-Training.</i> "
              "ICCV 2023. arXiv:2303.15343.",
          problem="CLIP's softmax contrastive loss normalises over the whole batch, which needs very large, "
@@ -659,7 +661,7 @@ PAPERS = [
                 "quality at a given budget.",
          use="SigLIP is a drop-in alternative to CLIP for our image space (better quality for the same size) and "
              "is the vision encoder inside PaliGemma, which ColPali builds on (Task B)."),
-    dict(key="Lewis2020", short="RAG", area="Retrieval-augmented generation",
+    dict(key="Lewis2020", short="RAG", by="Ravi Raj Ladha", area="Retrieval-augmented generation",
          ref="P. Lewis, E. Perez, A. Piktus, F. Petroni, V. Karpukhin, N. Goyal, H. Küttler, M. Lewis, W. Yih, "
              "T. Rocktäschel, S. Riedel, D. Kiela. <i>Retrieval-Augmented Generation for Knowledge-Intensive NLP "
              "Tasks.</i> NeurIPS 2020. arXiv:2005.11401.",
@@ -676,7 +678,7 @@ PAPERS = [
          limits="Text only; retrieval quality bounds answer quality; marginalising over many passages is costly.",
          use="The blueprint of our system: dense retrieval with FAISS inner-product search, then a generator "
              "conditioned on the retrieved evidence. We use a frozen LLM with citations instead of fine-tuning."),
-    dict(key="Chen2022", short="MuRAG", area="Multimodal RAG",
+    dict(key="Chen2022", short="MuRAG", by="Vijayendra Chaudhary", area="Multimodal RAG",
          ref="W. Chen, H. Hu, X. Chen, P. Verga, W. W. Cohen. <i>MuRAG: Multimodal Retrieval-Augmented Generator "
              "for Open Question Answering over Images and Text.</i> EMNLP 2022. arXiv:2210.02928.",
          problem="RAG models retrieve only text, but many questions need visual knowledge (\"what colour is the "
@@ -693,7 +695,7 @@ PAPERS = [
          use="Confirms the core idea of our app: images belong in the retrieval memory next to text, and the "
              "generator must see them. We get a similar effect without training by combining CLIP retrieval "
              "with a vision-LLM."),
-    dict(key="Yu2024", short="VisRAG", area="Multimodal RAG",
+    dict(key="Yu2024", short="VisRAG", by="Ravi Raj Ladha", area="Multimodal RAG",
          ref="S. Yu, C. Tang, B. Xu, J. Cui, J. Ran, Y. Yan, Z. Liu, S. Wang, X. Han, Z. Liu, M. Sun. "
              "<i>VisRAG: Vision-based Retrieval-augmented Generation on Multi-modality Documents.</i> "
              "arXiv:2410.10594, 2024 (ICLR 2025).",
@@ -708,7 +710,7 @@ PAPERS = [
          limits="Requires capable VLMs and GPU encoding; page images cost many vision tokens at generation.",
          use="Supports our choice to send the actual images to the answering model and is the basis of the "
              "page-level design in our Task B plan."),
-    dict(key="Faysse2024", short="ColPali", area="Visual document retrieval",
+    dict(key="Faysse2024", short="ColPali", by="Ravi Raj Ladha", area="Visual document retrieval",
          ref="M. Faysse, H. Sibille, T. Wu, B. Omrani, G. Viaud, C. Hudelot, P. Colombo. <i>ColPali: Efficient "
              "Document Retrieval with Vision Language Models.</i> arXiv:2407.01449, 2024 (ICLR 2025).",
          problem="Document retrieval pipelines (OCR, layout detection, table extraction, captioning, chunking) "
@@ -722,7 +724,7 @@ PAPERS = [
                  "Similarity maps show which patches matched each query token.",
          limits="Multi-vector storage is large (mitigated by pooling/binarisation); page encoding needs a GPU.",
          use="Central to our Task B proposal for replacing our PyMuPDF/pdfplumber heuristics on dense PDFs."),
-    dict(key="Huang2022", short="LayoutLMv3", area="Layout-aware document understanding",
+    dict(key="Huang2022", short="LayoutLMv3", by="Rajendra Prasad J", area="Layout-aware document understanding",
          ref="Y. Huang, T. Lv, L. Cui, Y. Lu, F. Wei. <i>LayoutLMv3: Pre-training for Document AI with Unified "
              "Text and Image Masking.</i> ACM Multimedia 2022. arXiv:2204.08387.",
          problem="Earlier document models used different pre-training objectives for text and image (or a CNN "
@@ -737,7 +739,7 @@ PAPERS = [
          limits="Depends on an external OCR engine; input length is limited to one page of tokens.",
          use="Shows the value of layout: our PyMuPDF text loses column structure. A LayoutLMv3-style parser is "
              "the alternative to page-image retrieval for structured fields."),
-    dict(key="Kim2022", short="Donut", area="OCR-free document understanding",
+    dict(key="Kim2022", short="Donut", by="Sanchit Bathla", area="OCR-free document understanding",
          ref="G. Kim, T. Hong, M. Yim, J. Nam, J. Park, J. Yim, W. Hwang, S. Yun, D. Han, S. Park. <i>OCR-free "
              "Document Understanding Transformer.</i> ECCV 2022. arXiv:2111.15664.",
          problem="OCR-based pipelines are expensive, language-specific, and their OCR errors propagate.",
@@ -749,7 +751,7 @@ PAPERS = [
          limits="High input resolution is needed for small text; weaker than OCR models on text-dense pages.",
          use="An OCR-free way to turn a table or form image into structured JSON: the extraction step of our "
              "table → SQLite sub-pipeline (Task B) for scanned or designed pages."),
-    dict(key="Mathew2021", short="DocVQA", area="Document QA benchmarks",
+    dict(key="Mathew2021", short="DocVQA", by="Sanchit Bathla", area="Document QA benchmarks",
          ref="M. Mathew, D. Karatzas, C. V. Jawahar. <i>DocVQA: A Dataset for VQA on Document Images.</i> WACV "
              "2021. arXiv:2007.00398.",
          problem="VQA datasets used natural images; there was no benchmark for answering questions that require "
@@ -763,7 +765,7 @@ PAPERS = [
          limits="Single-page, extractive answers; no retrieval across many documents.",
          use="Defines the evaluation style we propose (gold page + tolerant answer match) and shows why layout "
              "and visual cues matter for document QA."),
-    dict(key="Masry2022", short="ChartQA", area="Chart / table QA",
+    dict(key="Masry2022", short="ChartQA", by="Vijayendra Chaudhary", area="Chart / table QA",
          ref="A. Masry, D. X. Long, J. Q. Tan, S. Joty, E. Hoque. <i>ChartQA: A Benchmark for Question Answering "
              "about Charts with Visual and Logical Reasoning.</i> Findings of ACL 2022. arXiv:2203.10244.",
          problem="Earlier chart QA datasets used template questions and synthetic charts with a fixed "
@@ -799,10 +801,14 @@ def survey():
                     "ChartQA [10]."]),
           P("For each paper we summarise the problem, the method, the main results, the limitations, and what it "
             "means for our system. Section 3 compares the papers and section 4 draws the lessons and open "
-            "problems."),
+            "problems. The ten papers were split across the team (at least two each):"),
+          table([["Team member", "Papers reviewed"]] +
+                [[m, ", ".join(f"{p['short']} [{i}]" for i, p in enumerate(PAPERS, 1) if p["by"] == m)] for m in TEAM],
+                [0.35, 0.65]),
           P("2. Paper reviews", H1)]
     for i, p in enumerate(PAPERS, 1):
-        s += [KeepTogether([P(f"2.{i} {p['short']}: {p['area']} [{i}]", H2), P(p["ref"], SMALL)]),
+        s += [KeepTogether([P(f"2.{i} {p['short']}: {p['area']} [{i}]", H2), P(p["ref"], SMALL),
+                            P(f"<i>Reviewed by {p['by']}</i>", SMALL)]),
               P(f"<b>Problem.</b> {p['problem']}"), P(f"<b>Approach.</b> {p['method']}"),
               P(f"<b>Results.</b> {p['results']}"), P(f"<b>Limitations.</b> {p['limits']}"),
               P(f"<b>Relevance to our system.</b> {p['use']}")]

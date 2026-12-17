@@ -1,17 +1,19 @@
 {
  "values": {
-  "TEXT": "1,102",
+  "TEXT": "1,351",
   "TABLES": 3,
   "IMAGES": 158,
   "FROM_PDF": 140,
   "CAPTIONED": 158,
-  "PYTEST": "<b>18 passed</b> (17 offline in 15 s, plus 1 live call to gpt-5.4-mini; 57 s in total)",
+  "PYTEST": "<b>20 passed</b> (19 offline, plus 1 live call to gpt-5.4-mini; 38 s in total)",
   "EVAL_INTRO": "12 hand-written questions, each with the file that should answer it, run through the same search the app uses. The expected file was the <b>top hit in 10 of 12</b> and inside the retrieved evidence in 11 of 12. The one miss is instructive: \"small yellow finch with black wings and cap\" describes the goldfinch plate, but also the yellow-headed blackbird, sapsucker and hooded oriole photos in the reports, which outrank it; asking for \"American goldfinch\" puts the plate first with score 0.82. Descriptions without a name are the hard case for image retrieval.",
-  "LAT_RET": "≈ 57 ms per query once the models are loaded (the first query after start-up spends ~10 s loading MiniLM and CLIP)",
+  "LAT_RET": "≈ 81 ms per query once the models are loaded (the first query after start-up spends ~10 s loading MiniLM and CLIP)",
   "LAT_TOT": "typically 1–5 s",
-  "EXPORT_SUMMARY": "4 questions, average 50.0% text / 50.0% visual; per question: Q1 (all) 50% text / 50% visual; Q2 (text) 100% text / 0% visual; Q3 (visual) 0% text / 100% visual; Q4 (all) 50% text / 50% visual.",
+  "EXPORT_SUMMARY": "4 questions, average 58.4% text / 41.6% visual; per question: Q1 (all) 67% text / 33% visual; Q2 (text) 100% text / 0% visual; Q3 (visual) 0% text / 100% visual; Q4 (all) 67% text / 33% visual.",
   "STORAGE_INTRO": "We re-encoded the 158 images in our index to see what the proposal saves. Today they are stored as PNG after downscaling to ≤ 1024 px; the corpus PDFs themselves are 44 MB.",
-  "STORAGE_EFFECT": "A results page shows 4 thumbnails: today that is about 712 KB of PNG, with 256 px WebP thumbnails about 24 KB (30x less), and a repeat visit costs nothing thanks to immutable caching. Opening the viewer fetches a 24 KB WebP instead of a 178 KB PNG. Storage for the view renditions drops 7.4x, and the API servers no longer serve image bytes at all."
+  "STORAGE_EFFECT": "A results page shows 4 thumbnails: today that is about 712 KB of PNG, with 256 px WebP thumbnails about 24 KB (30x less), and a repeat visit costs nothing thanks to immutable caching. Opening the viewer fetches a 24 KB WebP instead of a 178 KB PNG. Storage for the view renditions drops 7.4x, and the API servers no longer serve image bytes at all.",
+  "SPECIES": "697",
+  "CH7_RESULT": "All 212 accounts in the eastern book and 485 of 486 in the western book detected; no chunk spans two species. The phoebe answer now says its food is not stated (Figure 5)."
  },
  "eval_rows": [
   [
