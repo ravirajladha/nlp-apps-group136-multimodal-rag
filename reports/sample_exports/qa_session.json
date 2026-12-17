@@ -1,0 +1,326 @@
+{
+  "summary": {
+    "questions": 4,
+    "avg_text_pct": 50.0,
+    "avg_visual_pct": 50.0
+  },
+  "turns": [
+    {
+      "n": 1,
+      "time": "2026-12-17T15:14:13",
+      "query": "What does a scarlet tanager look like?",
+      "modality_filter": "all",
+      "answer": "A scarlet tanager has a scarlet body with black wings and a black tail [T3]. The image shows the male as a brilliant scarlet-red bird with dark black wings and tail, perched on a branch [I1]. The female shown in the plate is much duller, with muted olive-tan plumage and darker brownish wings [I1].",
+      "attribution": {
+        "text_pct": 50.0,
+        "visual_pct": 50.0,
+        "basis": "cited"
+      },
+      "sources": [
+        {
+          "label": "T1",
+          "modality": "text",
+          "source": "reed_bird_guide_land_birds_east.txt",
+          "page": 0,
+          "score": 0.6259,
+          "cited": false,
+          "image": null
+        },
+        {
+          "label": "T2",
+          "modality": "text",
+          "source": "reed_western_bird_guide.txt",
+          "page": 0,
+          "score": 0.6155,
+          "cited": false,
+          "image": null
+        },
+        {
+          "label": "T3",
+          "modality": "text",
+          "source": "reed_bird_guide_land_birds_east.txt",
+          "page": 0,
+          "score": 0.5844,
+          "cited": true,
+          "image": null
+        },
+        {
+          "label": "T4",
+          "modality": "text",
+          "source": "reed_bird_guide_land_birds_east.txt",
+          "page": 0,
+          "score": 0.5821,
+          "cited": false,
+          "image": null
+        },
+        {
+          "label": "T5",
+          "modality": "text",
+          "source": "reed_western_bird_guide.txt",
+          "page": 0,
+          "score": 0.5639,
+          "cited": false,
+          "image": null
+        },
+        {
+          "label": "I1",
+          "modality": "image",
+          "source": "scarlet_tanager.jpg",
+          "page": 0,
+          "score": 1.0634,
+          "cited": true,
+          "image": "scarlet_tanager.jpg"
+        },
+        {
+          "label": "I2",
+          "modality": "image",
+          "source": "american_goldfinch.jpg",
+          "page": 0,
+          "score": 0.8806,
+          "cited": false,
+          "image": "american_goldfinch.jpg"
+        },
+        {
+          "label": "I3",
+          "modality": "image",
+          "source": "cardinal.jpg",
+          "page": 0,
+          "score": 0.8086,
+          "cited": false,
+          "image": "cardinal.jpg"
+        },
+        {
+          "label": "I4",
+          "modality": "image",
+          "source": "state_of_the_birds_2009_us.pdf",
+          "page": 26,
+          "score": 0.7691,
+          "cited": false,
+          "image": "state_of_the_birds_2009_us_p26_2.png"
+        }
+      ]
+    },
+    {
+      "n": 2,
+      "time": "2026-12-17T15:14:16",
+      "query": "Where does the phoebe build its nest?",
+      "modality_filter": "text",
+      "answer": "The phoebe builds its nest on the heavy beam of an old bridge or in an old mill, placing it in some dark corner [T1]. It builds the nest of mud [T1].",
+      "attribution": {
+        "text_pct": 100.0,
+        "visual_pct": 0.0,
+        "basis": "cited"
+      },
+      "sources": [
+        {
+          "label": "T1",
+          "modality": "text",
+          "source": "reed_western_bird_guide.txt",
+          "page": 0,
+          "score": 0.6726,
+          "cited": true,
+          "image": null
+        },
+        {
+          "label": "T2",
+          "modality": "text",
+          "source": "reed_western_bird_guide.txt",
+          "page": 0,
+          "score": 0.4869,
+          "cited": false,
+          "image": null
+        },
+        {
+          "label": "T3",
+          "modality": "text",
+          "source": "reed_western_bird_guide.txt",
+          "page": 0,
+          "score": 0.4401,
+          "cited": false,
+          "image": null
+        },
+        {
+          "label": "T4",
+          "modality": "text",
+          "source": "reed_western_bird_guide.txt",
+          "page": 0,
+          "score": 0.4371,
+          "cited": false,
+          "image": null
+        },
+        {
+          "label": "T5",
+          "modality": "text",
+          "source": "reed_western_bird_guide.txt",
+          "page": 0,
+          "score": 0.4349,
+          "cited": false,
+          "image": null
+        }
+      ]
+    },
+    {
+      "n": 3,
+      "time": "2026-12-17T15:14:19",
+      "query": "What do the charts show about grassland bird populations?",
+      "modality_filter": "visual",
+      "answer": "The charts show that grassland birds have generally declined, with some severe drops and a few recoveries [T1][T2]. For example, the Greater Prairie-Chicken (Attwater’s) fell from 1 million in the early 20th century to 72 [T1], the Northern Bobwhite (Masked) is at 10 after never fully establishing [T1], and the Grasshopper Sparrow (Florida) dropped from 600 to 400 [T2]. One grassland species improved: the Aplomado Falcon (Northern) increased slowly from extirpation in the 1950s to 100 [T1], and the image and roadmap graphic emphasize grasslands as open prairie habitat [I1][I3].",
+      "attribution": {
+        "text_pct": 0.0,
+        "visual_pct": 100.0,
+        "basis": "cited"
+      },
+      "sources": [
+        {
+          "label": "T1",
+          "modality": "table",
+          "source": "state_of_the_birds_2009_us.pdf",
+          "page": 28,
+          "score": 0.5636,
+          "cited": true,
+          "image": null
+        },
+        {
+          "label": "T2",
+          "modality": "table",
+          "source": "state_of_the_birds_2009_us.pdf",
+          "page": 29,
+          "score": 0.5222,
+          "cited": true,
+          "image": null
+        },
+        {
+          "label": "I1",
+          "modality": "image",
+          "source": "state_of_the_birds_2025_us.pdf",
+          "page": 11,
+          "score": 0.9345,
+          "cited": true,
+          "image": "state_of_the_birds_2025_us_p11_6.png"
+        },
+        {
+          "label": "I2",
+          "modality": "image",
+          "source": "state_of_the_birds_2009_us.pdf",
+          "page": 23,
+          "score": 0.8746,
+          "cited": false,
+          "image": "state_of_the_birds_2009_us_p23_1.png"
+        },
+        {
+          "label": "I3",
+          "modality": "image",
+          "source": "state_of_the_birds_2009_us.pdf",
+          "page": 8,
+          "score": 0.834,
+          "cited": true,
+          "image": "state_of_the_birds_2009_us_p8_2.png"
+        },
+        {
+          "label": "I4",
+          "modality": "image",
+          "source": "state_of_the_birds_2009_us.pdf",
+          "page": 9,
+          "score": 0.8153,
+          "cited": false,
+          "image": "state_of_the_birds_2009_us_p9_1.png"
+        }
+      ]
+    },
+    {
+      "n": 4,
+      "time": "2026-12-17T15:14:23",
+      "query": "What does a scarlet tanager look like?",
+      "modality_filter": "all",
+      "answer": "A scarlet tanager has a scarlet body with black wings and a black tail [T3]. The male shown in the image is a brilliant scarlet-red bird with dark black wings and tail, and the female is muted olive-tan overall with darker brownish wings [I1].",
+      "attribution": {
+        "text_pct": 50.0,
+        "visual_pct": 50.0,
+        "basis": "cited"
+      },
+      "sources": [
+        {
+          "label": "T1",
+          "modality": "text",
+          "source": "reed_bird_guide_land_birds_east.txt",
+          "page": 0,
+          "score": 0.6259,
+          "cited": false,
+          "image": null
+        },
+        {
+          "label": "T2",
+          "modality": "text",
+          "source": "reed_western_bird_guide.txt",
+          "page": 0,
+          "score": 0.6155,
+          "cited": false,
+          "image": null
+        },
+        {
+          "label": "T3",
+          "modality": "text",
+          "source": "reed_bird_guide_land_birds_east.txt",
+          "page": 0,
+          "score": 0.5844,
+          "cited": true,
+          "image": null
+        },
+        {
+          "label": "T4",
+          "modality": "text",
+          "source": "reed_bird_guide_land_birds_east.txt",
+          "page": 0,
+          "score": 0.5821,
+          "cited": false,
+          "image": null
+        },
+        {
+          "label": "T5",
+          "modality": "text",
+          "source": "reed_western_bird_guide.txt",
+          "page": 0,
+          "score": 0.5639,
+          "cited": false,
+          "image": null
+        },
+        {
+          "label": "I1",
+          "modality": "image",
+          "source": "scarlet_tanager.jpg",
+          "page": 0,
+          "score": 1.0634,
+          "cited": true,
+          "image": "scarlet_tanager.jpg"
+        },
+        {
+          "label": "I2",
+          "modality": "image",
+          "source": "american_goldfinch.jpg",
+          "page": 0,
+          "score": 0.8806,
+          "cited": false,
+          "image": "american_goldfinch.jpg"
+        },
+        {
+          "label": "I3",
+          "modality": "image",
+          "source": "cardinal.jpg",
+          "page": 0,
+          "score": 0.8086,
+          "cited": false,
+          "image": "cardinal.jpg"
+        },
+        {
+          "label": "I4",
+          "modality": "image",
+          "source": "state_of_the_birds_2009_us.pdf",
+          "page": 26,
+          "score": 0.7691,
+          "cited": false,
+          "image": "state_of_the_birds_2009_us_p26_2.png"
+        }
+      ]
+    }
+  ]
+}

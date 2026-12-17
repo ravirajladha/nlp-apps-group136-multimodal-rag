@@ -8,7 +8,7 @@
 
 ## Phase 1 — Dataset ✅
 - [x] Theme: bird field guides + bird reports (25 files, 4 types), `scripts/fetch_data.py` + `manifest.csv`
-- [x] Full index built: 1,148 text/table chunks + 170 images in ~6 min on a laptop CPU
+- [x] Full index built: 1,102 text chunks + 3 tables + 158 images (all captioned) in ~6.5 min on a laptop CPU
 
 ## Phase 2 — Retrieval quality + answers ✅
 - [x] Filter fake tables (pdfplumber turns text boxes into tables): keep ≥2 columns, ≥50% filled cells, short cells
@@ -20,15 +20,15 @@
 - [x] Modality filter: All / Text only / Images & charts only
 - [x] Export Q&A session (JSON + CSV) with % of cited sources that were text vs visual
 
-## Phase 3 — Web app + integration (18/19-Dec)
+## Phase 3 — Web app + integration ✅
 - [x] FastAPI endpoints: upload (bulk), query, export, serve images
 - [x] Two-column page: answer left; text excerpts, thumbnails, tables and similarity scores right
-- [ ] Full-flow screenshots for the report
+- [x] Full-flow screenshots for the report
 
-## Phase 4 — Reports + submission (19/20-Dec)
-- [ ] Task A report PDF: run steps, dataset, chunking/embedding/index justification, design, challenges, screenshots
-- [ ] Task B report PDF: ColPali/ColQwen page-level retrieval, table → SQLite/Pandas pipeline, image storage (compression, thumbnail cache, S3/MinIO)
-- [ ] Literature survey PDF, 10 papers (owner: Ravi):
+## Phase 4 — Reports + submission (17-Dec; upload by 20-Dec)
+- [x] Task A report PDF: run steps, dataset, chunking/embedding/index justification, design, challenges, screenshots
+- [x] Task B report PDF: ColPali/ColQwen page-level retrieval, table → SQLite/Pandas pipeline, image storage (compression, thumbnail cache, S3/MinIO)
+- [x] Literature survey PDF, 10 papers (owner: Ravi):
   1. CLIP: Radford et al., 2021, *Learning Transferable Visual Models From Natural Language Supervision*
   2. SigLIP: Zhai et al., 2023, *Sigmoid Loss for Language Image Pre-Training*
   3. RAG: Lewis et al., 2020, *Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks*
@@ -39,4 +39,9 @@
   8. Donut: Kim et al., 2022, *OCR-free Document Understanding Transformer*
   9. DocVQA: Mathew et al., 2021, *DocVQA: A Dataset for VQA on Document Images*
   10. ChartQA: Masry et al., 2022, *ChartQA: A Benchmark for Question Answering about Charts with Visual and Logical Reasoning*
-- [ ] Source code zip + all PDFs submitted on Taxila
+- [x] PDFs in `reports/` (built by `reports/build_reports.py`), screenshots in `reports/screenshots/`
+- [x] Submission zip built (code without data/ and .env, plus the 3 PDFs)
+- [ ] Upload zip + 3 PDFs on Taxila (a team member, by Sun 20-Dec 11:59 PM)
+
+## Known issue / next step
+- [ ] Species-aware chunking for the Reed .txt guides: a chunk can start inside the previous species' account, and the LLM may attribute that text to the asked species (Task A report, challenge 7)
