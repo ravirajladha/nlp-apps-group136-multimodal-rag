@@ -43,5 +43,6 @@
 - [x] Submission zip built (code without data/ and .env, plus the 3 PDFs)
 - [ ] Upload zip + 3 PDFs on Taxila (a team member, by Sun 20-Dec 11:59 PM)
 
-## Known issue / next step
-- [ ] Species-aware chunking for the Reed .txt guides: a chunk can start inside the previous species' account, and the LLM may attribute that text to the asked species (Task A report, challenge 7)
+## Follow-up fixes
+- [x] Species-aware chunking for the Reed .txt guides: split at species headings, prefix chunks with `[Species]`, normalise `
+` line endings (Task A report, challenge 7)

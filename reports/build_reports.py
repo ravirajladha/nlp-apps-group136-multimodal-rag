@@ -278,7 +278,8 @@ python -m pytest tests -q          # tests (set LIVE_LLM=1 to include one real L
     # 4 ---------------------------------------------------------------
     s += [P("4. Justification of chunking, embeddings and index", H1),
           table([["", "Text (prose)", "Tables", "Images (photos, plates, charts, maps)"],
-                 ["Unit", "Paragraphs packed into chunks", "One table = one chunk", "One image = one chunk"],
+                 ["Unit", "Paragraphs packed into chunks; field guides first split into one section per "
+                  "species, chunks prefixed with the species name", "One table = one chunk", "One image = one chunk"],
                  ["Size", "800 characters (~130–170 words)", "Whole table, markdown", "≤ 1024 px long side"],
                  ["Overlap", "150 characters, snapped to word boundaries", "None (never split)", "n/a"],
                  ["Embedding", "all-MiniLM-L6-v2, 384-d", "all-MiniLM-L6-v2, 384-d",
@@ -297,7 +298,14 @@ python -m pytest tests -q          # tests (set LIVE_LLM=1 to include one real L
               "fact that crosses a border (common in the PDFs, where page text is a stream of columns) is still "
               "found. The overlap starts on a word, never mid-word.",
               "Paragraph-first packing keeps natural boundaries; only a paragraph longer than 800 characters is "
-              "cut with a sliding window."]),
+              "cut with a sliding window.",
+              "<b>Species-aware sections for the field guides.</b> Reed's books are one species account after "
+              "another, each opening with an all-caps name and a numbered Latin name (\"SAY PHŒBE. / 457. "
+              "Sayornis sayus. 8 inches.\"). The .txt parser detects these headings ({SPECIES} accounts in the "
+              "two books), chunks each account on its own so no chunk ever crosses into the next bird, and "
+              "starts every continuation chunk with the species name in brackets (\"[Say Phœbe] Nest.—...\"). "
+              "The name makes the chunk findable by species and tells the LLM whose facts these are "
+              "(challenge 7). Texts without such headings fall back to plain paragraph packing."]),
           P("Tables", H2),
           P("A table only means something with its header row: splitting it separates numbers from what they "
             "measure. Tables are therefore kept whole, as markdown (rows stay readable for both the embedding "
@@ -370,13 +378,14 @@ python -m pytest tests -q          # tests (set LIVE_LLM=1 to include one real L
                  ["6. Charts without data", "A chart's numbers are pixels; CLIP sees \"a bar chart\" only.",
                   "LLM caption states the variable and trend; the answer model receives the image.",
                   "Chart questions return the right chart (section 6)."],
-                 ["7. Chunks that span species (open)", "Reed's books run species accounts together, so an "
-                  "800-char chunk can begin with the end of one bird and continue with the next. Asked what the "
-                  "phoebe eats, the LLM cited a chunk whose first sentence (grasshoppers, mice) belongs to a bird "
-                  "of prey.",
-                  "Stricter prompt wording did not stop it. The real fix is structural: split the .txt guides at "
-                  "species headings and prefix each chunk with the species name.",
-                  "Found while testing; planned next step (section 8)."]],
+                 ["7. Chunks that span species", "Reed's books run species accounts together, so an 800-char "
+                  "chunk could begin with the end of one bird and continue with the next. Asked what the phoebe "
+                  "eats, the LLM cited a chunk whose first sentence (\"grasshoppers, mice and an occasional small "
+                  "bird\") belongs to a bird of prey. Also, the downloaded .txt files had doubled line endings "
+                  "(\\r\\r\\n), so every wrapped line looked like its own paragraph.",
+                  "Two stricter prompt rules did not stop it, so we fixed the data: normalise line endings, split "
+                  "the guides at species headings, prefix every chunk with its species name (section 4).",
+                  "{CH7_RESULT}"]],
                 [0.15, 0.3, 0.33, 0.22])]
 
     # 6 ---------------------------------------------------------------
@@ -420,8 +429,8 @@ python -m pytest tests -q          # tests (set LIVE_LLM=1 to include one real L
                     "sub-pipeline for exact aggregation.",
                     "Images are served from local disk as PNG; Task B moves them to object storage with "
                     "WebP thumbnails.",
-                    "Species-aware chunking for the field-guide books (challenge 7), so every chunk carries its "
-                    "species name.",
+                    "Species sections are detected only for Reed-style headings; other guide layouts fall back to "
+                    "paragraph packing and would need their own heading pattern.",
                     "The index is append-only (re-uploading a file is skipped by id; deleting a file needs a "
                     "rebuild)."])]
     return s

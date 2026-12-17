@@ -102,7 +102,8 @@ def main():
         dest = OUT / "txt" / name
         dest.parent.mkdir(parents=True, exist_ok=True)
         if not dest.exists():
-            dest.write_text(strip_gutenberg(get(url).decode("utf-8")), encoding="utf-8")
+            # newline="" keeps Gutenberg's own \r\n (text mode on Windows would write \r\r\n)
+            dest.write_text(strip_gutenberg(get(url).decode("utf-8")), encoding="utf-8", newline="")
         rows.append((f"txt/{name}", "txt", url, "Project Gutenberg - public domain in the USA", dest.stat().st_size))
         print("txt  ", name)
 

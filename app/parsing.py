@@ -53,6 +53,8 @@ def chunk_text(text: str, size: int = CHUNK_SIZE, overlap: int = CHUNK_OVERLAP) 
         else:
             chunks.append(cur)
             cur = f"{cur[_word_start(cur, len(cur) - overlap):]}\n{p}".strip()
+            if len(cur) > size:  # overlap + a long paragraph would overflow: start clean with the paragraph
+                cur = p
     if cur:
         chunks.append(cur)
     return chunks
@@ -161,10 +163,46 @@ def _nearby_caption(page, xref: int) -> str:
         return ""
 
 
+# a field-guide species heading: an all-caps name line ("SAY PHŒBE."), then "457. Sayornis sayus. 8 inches."
+SPECIES_NO = re.compile(r"^\s*\d{1,4}[a-z]?\.\s+[A-Z][a-z]+\s+[a-zœæ]")
+
+
+def split_species(text: str) -> list[tuple[str, str]]:
+    """Split a guide into (species name, account) sections, so no chunk runs from one bird into the next.
+    Text before the first heading gets an empty name. A text without headings is one section."""
+    lines = [l for l in text.split("\n") if l.strip() != "[Illustration: ]"]
+    starts = []
+    for i, line in enumerate(lines):
+        if not SPECIES_NO.match(line):
+            continue
+        j = i - 1
+        while j >= 0 and not lines[j].strip():
+            j -= 1
+        # drop the family name: "GLOSSY IBIS—Family Ibididæ." and "Family MIMIDÆ.—SAGE THRASHER." -> species only
+        head = re.sub(r"[\s.—-]*Family\s+[^\s.—]+[\s.—-]*", " ", lines[j]).strip().rstrip(".—-") if j >= 0 else ""
+        if head and not re.search(r"[a-z]", head) and sum(ch.isupper() for ch in head) >= 3:
+            starts.append((j, head))
+    if not starts:
+        return [("", text)]
+    sections = [("", "\n".join(lines[:starts[0][0]]))]
+    for (j, head), (nxt, _) in zip(starts, starts[1:] + [(len(lines), "")]):
+        sections.append((head, "\n".join(lines[j:nxt])))
+    return [(h, s) for h, s in sections if s.strip()]
+
+
 def parse_txt(path: Path) -> list[dict]:
-    text = path.read_text(encoding="utf-8", errors="ignore")
-    return [{"id": _id(path.name, i), "modality": "text", "source": path.name, "page": 0,
-             "content": c, "image_path": ""} for i, c in enumerate(chunk_text(text))]
+    # Gutenberg files saved in text mode on Windows have "\r\r\n" endings, which would double every line break
+    text = path.read_bytes().decode("utf-8", errors="ignore").replace("\r\r\n", "\n").replace("\r\n", "\n")
+    chunks = []
+    for s, (species, body) in enumerate(split_species(text)):
+        # every chunk of an account starts with its species name, so a chunk cut mid-account is still findable
+        # by name and the LLM never mistakes it for the bird before it
+        prefix = f"[{species.title()}] " if species else ""
+        for i, c in enumerate(chunk_text(body, CHUNK_SIZE - len(prefix))):
+            content = c if c.startswith(species) else prefix + c  # a chunk opening with the heading needs no prefix
+            chunks.append({"id": _id(path.name, s, i), "modality": "text", "source": path.name, "page": 0,
+                           "content": content, "image_path": ""})
+    return chunks
 
 
 def parse_image(path: Path, image_dir: Path) -> list[dict]:

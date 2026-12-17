@@ -75,7 +75,7 @@ Data is not committed to git (size), only the script that fetches it.
         │
    filters: real tables only (≥2 cols, ≥50% filled, short cells) │ drop blank / banner / full-page-background images
         │
-   chunks: text (800 chars, 150 overlap, word-aligned) │ table (1 table = 1 chunk) │ image (1 image = 1 chunk, ≤1024 px)
+   chunks: text (800 chars, 150 overlap, word-aligned; field guides split per species, chunks prefixed [Species]) │ table (1 table = 1 chunk) │ image (1 image = 1 chunk, ≤1024 px)
         │
    app/index.py ── text & tables   → all-MiniLM-L6-v2 (384-d) ─┐
                    image pixels    → CLIP ViT-B/32   (512-d) ─┼─ FAISS IndexFlatIP (cosine), metadata JSON

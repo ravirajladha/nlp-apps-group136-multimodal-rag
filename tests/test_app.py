@@ -67,6 +67,29 @@ def test_parse_txt_and_image(tmp_path):
         parse_file(tmp_path / "x.docx", tmp_path / "img")
 
 
+def test_overlap_never_pushes_a_chunk_over_size():
+    paras = ["x" * 700, " ".join(["word"] * 150), "y" * 790]
+    assert all(len(c) <= CHUNK_SIZE for c in chunk_text("\n\n".join(paras)))
+
+
+def test_field_guide_split_by_species(tmp_path):
+    def account(name, no, latin, body):
+        return f"[Illustration: ]\r\r\n\r\r\n{name}\r\r\n\r\r\n {no}. {latin}. 7 inches.\r\r\n\r\r\n{body}\r\r\n\r\r\n"
+    t = tmp_path / "guide.txt"
+    t.write_bytes(("Introduction to the guide.\r\r\n\r\r\n"
+                   + account("PHŒBE", 456, "Sayornis phœbe", "Nests under bridges. " * 60)
+                   + account("GLOSSY IBIS—Family Ibididæ.", 186, "Plegadis autumnalis", "Eats grasshoppers and mice.")
+                   ).encode("utf-8"))
+    chunks = [c["content"] for c in parse_file(t, tmp_path / "img")]
+    assert chunks[0] == "Introduction to the guide."
+    phoebe = [c for c in chunks if "Nests under" in c]
+    assert len(phoebe) > 1
+    assert all(c.startswith(("PHŒBE", "[Phœbe] ")) for c in phoebe), "every chunk must name its species"
+    assert all("Eats grasshoppers" not in c for c in phoebe), "a chunk ran into the next species"
+    assert any(c.startswith("GLOSSY IBIS") and "Eats grasshoppers" in c for c in chunks)
+    assert not any("\n\n\n" in c or "[Illustration" in c for c in chunks)
+
+
 # ---------- attribution + export ----------
 
 HITS = [{"label": "T1", "modality": "text", "source": "a.txt", "page": 0, "score": .5},
