@@ -88,9 +88,14 @@ def table(rows, widths, head=True, zebra=True):
 
 def figure(path, caption, max_h=11 * cm, width=WIDTH):
     from PIL import Image as PILImage
-    w, h = PILImage.open(path).size
+    import tempfile
+    im = PILImage.open(path).convert("RGB")
+    w, h = im.size
     scale = min(width / w, max_h / h)
-    return KeepTogether([Image(str(path), w * scale, h * scale), P(caption, CAP)])
+    im.thumbnail((1400, 4000))  # ~200 dpi at the printed size; JPEG keeps the report small enough to upload
+    jpg = Path(tempfile.gettempdir()) / f"report_{Path(path).stem}.jpg"
+    im.save(jpg, "JPEG", quality=80, optimize=True)
+    return KeepTogether([Image(str(jpg), w * scale, h * scale), P(caption, CAP)])
 
 
 def cover(title, subtitle, extra=None):

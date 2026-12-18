@@ -62,7 +62,7 @@ Vijayendra Chaudhary (2025AB05019). Domain: Books & Illustrated Guides (bird fie
 |---|---|---|
 | 1 | Executed notebook (.ipynb) with outputs, explanations, justifications, inferences | `02_Notebook/Group136_Multimodal_RAG.ipynb` (executed in the Remote Lab) |
 | 2 | PDF of the executed notebook | `02_Notebook/Group136_Multimodal_RAG.pdf` |
-| 3 | Dataset and supporting files | `04_Dataset/corpus/` (25 files, 4 types) + `manifest.csv`; `caption_cache.json`; config in `01_Source_Code/requirements.txt` |
+| 3 | Dataset and supporting files | `04_Dataset/corpus/` (.txt guides, 18 images, `manifest.csv` with all 25 files' URLs; the 5 PDFs are re-downloaded by `scripts/fetch_data.py` because of the 10 MB upload limit); `caption_cache.json`; config in `01_Source_Code/requirements.txt` |
 | 4 | Implementation evidence in the Remote Lab | `05_Screenshots/remote_lab/` (Prayogshala, 21 screenshots in flow order), `06_Evaluation/remote_lab_logs/` |
 | 5 | Execution traces, error handling | server log (`05_Screenshots/remote_lab/17_…`), run logs (`06_Evaluation/remote_lab_logs/`), duplicate-upload handling (`15_…`); no agent in this problem statement |
 | 6 | Evaluation evidence | `06_Evaluation/` (16-question expected-vs-actual table, metrics, pytest output, sample Q&A exports); notebook Task 6 |
@@ -85,7 +85,7 @@ def main():
     (dst / "01_Source_Code").mkdir(parents=True)
     tracked = subprocess.run(["git", "-C", str(ROOT), "ls-files"], capture_output=True, text=True).stdout.split("\n")
     for f in filter(None, tracked):
-        if f.startswith(("reports/screenshots/", "data/")) or f.endswith(".pdf"):
+        if f.startswith(("reports/screenshots/", "data/", "notebooks/Group136")) or f.endswith(".pdf"):
             continue  # screenshots, data and reports have their own folders
         p = dst / "01_Source_Code" / f
         p.parent.mkdir(parents=True, exist_ok=True)
@@ -100,7 +100,13 @@ def main():
         shutil.copy2(ROOT / "reports" / r, rep)
 
     data = dst / "04_Dataset"
-    shutil.copytree(ROOT / "data/corpus", data / "corpus")
+    # Taxila allows 10 MB per upload and the 2025 report alone is 33 MB: ship the small files, and the PDFs as
+    # URLs (manifest.csv) that scripts/fetch_data.py downloads again exactly
+    shutil.copytree(ROOT / "data/corpus", data / "corpus", ignore=shutil.ignore_patterns("*.pdf"))
+    (data / "corpus" / "PDFs_NOT_INCLUDED.txt").write_text(
+        "The 5 PDFs (43 MB; the 2025 report alone is 33 MB) exceed the 10 MB upload limit.\n"
+        "Recreate them exactly with:  python scripts/fetch_data.py   (source URLs and byte sizes in manifest.csv)\n",
+        encoding="utf-8")
     shutil.copy2(ROOT / "data/index/caption_cache.json", data)
 
     rl = dst / "05_Screenshots" / "remote_lab"; rl.mkdir(parents=True)
@@ -109,8 +115,8 @@ def main():
         im = Image.open(shots / f"{src}.png")
         w, h = im.size
         # drop the laptop's own Windows taskbar (bottom ~4.5%); the remote desktop, its URL bar and its clock stay
-        im.crop((0, 0, w, h - round(h * 0.045))).save(rl / f"{new}.png")
-    shutil.copytree(ROOT / "reports/screenshots", dst / "05_Screenshots" / "local_laptop")
+        im = im.convert("RGB").crop((0, 0, w, h - round(h * 0.045)))
+        im.save(rl / f"{new}.jpg", "JPEG", quality=72, optimize=True)
 
     ev = dst / "06_Evaluation"; ev.mkdir()
     facts = json.loads((ROOT / "reports/facts.json").read_text(encoding="utf-8"))
