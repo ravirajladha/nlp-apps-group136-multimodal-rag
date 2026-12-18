@@ -8,11 +8,13 @@
 
 ## Phase 1 — Dataset ✅
 - [x] Theme: bird field guides + bird reports (25 files, 4 types), `scripts/fetch_data.py` + `manifest.csv`
-- [x] Full index built: 1,102 text chunks + 3 tables + 158 images (all captioned) in ~6.5 min on a laptop CPU
+- [x] Full index built: 1,355 text chunks + 2 tables + 170 images incl. 8 vector charts (all captioned) in ~12 min on a laptop CPU
 
 ## Phase 2 — Retrieval quality + answers ✅
-- [x] Filter fake tables (pdfplumber turns text boxes into tables): keep ≥2 columns, ≥50% filled cells, short cells
-- [x] Drop decorative/near-full-page/blank images; downscale large images to ≤1024 px
+- [x] Filter fake tables (pdfplumber turns text boxes into tables): header + ≥2 rows, ≥2 columns, ≥50% filled cells, short cells
+- [x] Drop decorative/backdrop/blank images (a page's only full-page image is kept); downscale to ≤1024 px
+- [x] Render vector-drawn charts (drawing clusters) as images so charts are searchable
+- [x] Spell out œ/æ ligatures before embedding (phoebe retrieval, 23 more species headings)
 - [x] Image captions from Gemini at ingest; image score = CLIP score + caption-text score
 - [x] Snap chunk overlap to word boundaries
 - [x] Rank each modality separately (CLIP and MiniLM scores are on different scales)
@@ -40,9 +42,11 @@
   9. DocVQA: Mathew et al., 2021, *DocVQA: A Dataset for VQA on Document Images*
   10. ChartQA: Masry et al., 2022, *ChartQA: A Benchmark for Question Answering about Charts with Visual and Logical Reasoning*
 - [x] PDFs in `reports/` (built by `reports/build_reports.py`), screenshots in `reports/screenshots/`
-- [x] Submission zip built (code without data/ and .env, plus the 3 PDFs)
+- [x] Submission zip built from `git ls-files` (code + reports, no data/, .venv or .env) — Group136_source.zip
 - [ ] Upload zip + 3 PDFs on Taxila (a team member, by Sun 20-Dec 11:59 PM)
 
 ## Follow-up fixes
-- [x] Species-aware chunking for the Reed .txt guides: split at species headings, prefix chunks with `[Species]`, normalise `
+- [x] Species-aware chunking for the Reed .txt guides: split at species headings, prefix chunks with `[Species]`, normalise `
+
+
 ` line endings (Task A report, challenge 7)

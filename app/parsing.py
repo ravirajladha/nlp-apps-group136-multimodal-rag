@@ -8,6 +8,8 @@ Chunking strategy (justified in the Task A report):
            so an idea that crosses a chunk border is still found.
 - table  : one table = one chunk, never split, stored as markdown (rows stay intact).
 - image  : one image = one chunk; the pixels are embedded with CLIP, the file is saved so the UI can show it.
+           Charts drawn as vector graphics (most report charts) are not embedded images: they are found as
+           clusters of drawing paths and rendered to PNG, so they are indexed like any other picture.
 """
 from __future__ import annotations
 
@@ -24,8 +26,16 @@ CHUNK_OVERLAP = 150   # characters shared between neighbouring chunks
 MIN_IMAGE_SIDE = 100  # skip icons, bullets and decorative lines smaller than this (px)
 MAX_IMAGE_SIDE = 1024 # larger images are downscaled before saving (CLIP sees 224 px anyway)
 MAX_ASPECT = 6        # banners / divider strips wider (or taller) than 6:1 are decoration
-MAX_PAGE_COVER = 0.85 # an image covering > 85% of the page is a background, not a figure
+MAX_PAGE_COVER = 0.85 # an image covering > 85% of the page, under other images, is a backdrop
 MIN_PIXEL_STD = 8     # near-uniform images (blank boxes, flat colour fills) carry no information
+# vector-drawn charts: a cluster of drawing paths, at least FIG_MIN_SIZE points, with many strokes (axes, lines,
+# bars) and few words (axis labels, legend). Text boxes and sidebars are a few rectangles around many words.
+FIG_MIN_SIZE = (120, 80)  # width, height in PDF points
+FIG_MIN_PATHS = 20
+FIG_MAX_WORDS = 60
+FIG_MAX_ASPECT = 3.5      # wider strips are page banners/footers
+FIG_DPI = 150
+LIGATURES = str.maketrans({"œ": "oe", "Œ": "OE", "æ": "ae", "Æ": "AE"})
 
 IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".webp"}
 
@@ -34,9 +44,15 @@ def _id(*parts) -> str:
     return hashlib.md5("|".join(map(str, parts)).encode()).hexdigest()[:16]
 
 
+def normalise(text: str) -> str:
+    """Old guides spell 'Phœbe', 'Sayornis phœbe': MiniLM tokenises 'œ' differently from 'oe', so a question about
+    the 'phoebe' scored 0.29 against the Phoebe account instead of 0.63. Spell ligatures out before embedding."""
+    return text.translate(LIGATURES)
+
+
 def chunk_text(text: str, size: int = CHUNK_SIZE, overlap: int = CHUNK_OVERLAP) -> list[str]:
     """Pack paragraphs into chunks of about `size` chars; carry `overlap` chars into the next chunk."""
-    text = re.sub(r"[ \t]+", " ", text)
+    text = re.sub(r"[ \t]+", " ", normalise(text))
     paras = [p.strip() for p in re.split(r"\n\s*\n", text) if p.strip()]
     chunks, cur = [], ""
     for p in paras:
@@ -80,7 +96,8 @@ def _is_real_table(rows: list[list[str]]) -> bool:
     >= 2 rows and columns, >= 50% of cells filled, and short cells (a real table holds values, not paragraphs)."""
     cells = [c for r in rows for c in r]
     filled = [c for c in cells if c]
-    if len(rows) < 2 or max(len(r) for r in rows) < 2 or not filled:
+    # a header plus at least two data rows: a 2-row "table" is almost always a figure title and its subtitle
+    if len(rows) < 3 or max(len(r) for r in rows) < 2 or not filled:
         return False
     if len(filled) / len(cells) < 0.5:
         return False
@@ -88,7 +105,7 @@ def _is_real_table(rows: list[list[str]]) -> bool:
 
 
 def _table_to_markdown(rows: list[list]) -> str:
-    rows = [[(c or "").replace("\n", " ").strip() for c in r] for r in rows if r and any(r)]
+    rows = [[normalise(c or "").replace("\n", " ").strip() for c in r] for r in rows if r and any(r)]
     if len(rows) < 2:
         return ""
     width = max(len(r) for r in rows)
@@ -118,13 +135,15 @@ def parse_pdf(path: Path, image_dir: Path) -> list[dict]:
                                    "page": pno, "content": md, "image_path": ""})
             # 3) embedded images
             page_area = page.rect.width * page.rect.height
-            for i, img in enumerate(page.get_images(full=True)):
+            page_imgs = page.get_images(full=True)
+            for i, img in enumerate(page_imgs):
                 pix = fitz.Pixmap(doc, img[0])
                 if min(pix.width, pix.height) < MIN_IMAGE_SIDE:
                     continue
                 rects = page.get_image_rects(img[0])
-                if rects and rects[0].width * rects[0].height > MAX_PAGE_COVER * page_area:
-                    continue  # full-page background / texture, the page text is indexed anyway
+                if rects and rects[0].width * rects[0].height > MAX_PAGE_COVER * page_area and len(page_imgs) > 1:
+                    continue  # full-page backdrop under other pictures; a page's only image (full-bleed photo,
+                              # flattened brochure panel) is real content and is kept
                 if pix.alpha:
                     pix = fitz.Pixmap(pix, 0)
                 if pix.colorspace is None or pix.colorspace.n != 3:  # grey / CMYK / indexed -> RGB
@@ -137,7 +156,43 @@ def parse_pdf(path: Path, image_dir: Path) -> list[dict]:
                 caption = _nearby_caption(page, img[0])
                 chunks.append({"id": _id(src, pno, "img", i), "modality": "image", "source": src,
                                "page": pno, "content": caption, "image_path": str(out)})
+            # 4) charts drawn as vector graphics (invisible to get_images)
+            for i, (clip, label) in enumerate(_vector_figures(page)):
+                pix = page.get_pixmap(dpi=FIG_DPI, clip=clip)
+                pil = Image.frombytes("RGB", (pix.width, pix.height), pix.samples)
+                if not _is_informative(pil):
+                    continue
+                out = image_dir / f"{path.stem}_p{pno}_fig{i}.png"
+                _shrink(pil).save(out)
+                chunks.append({"id": _id(src, pno, "fig", i), "modality": "image", "source": src,
+                               "page": pno, "content": label, "image_path": str(out)})
     return chunks
+
+
+def _vector_figures(page) -> list[tuple]:
+    """Charts drawn with vector paths: (clip rectangle incl. the title above, text inside it).
+    Clusters covered mostly by an embedded image are skipped (that image is already indexed)."""
+    paths = page.get_drawings()
+    if not paths:
+        return []
+    page_area = page.rect.width * page.rect.height
+    img_rects = [r for img in page.get_images(full=True) for r in page.get_image_rects(img[0])]
+    figs = []
+    for r in page.cluster_drawings(drawings=paths):
+        if r.width < FIG_MIN_SIZE[0] or r.height < FIG_MIN_SIZE[1] or r.width * r.height > MAX_PAGE_COVER * page_area:
+            continue
+        if max(r.width / r.height, r.height / r.width) > FIG_MAX_ASPECT:
+            continue
+        if any((r & ir).get_area() > 0.5 * r.get_area() for ir in img_rects):
+            continue
+        grown = r + (-1, -1, 1, 1)
+        n_paths = sum(1 for p in paths if fitz.Rect(p["rect"]) in grown)
+        if n_paths < FIG_MIN_PATHS or len(page.get_text("words", clip=r)) > FIG_MAX_WORDS:
+            continue
+        clip = (r + (-8, -22, 8, 8)) & page.rect  # the chart title usually sits just above the drawing
+        label = normalise(" ".join(page.get_text("text", clip=clip).split()))[:300]
+        figs.append((clip, label))
+    return figs
 
 
 def _is_informative(img: Image.Image) -> bool:
@@ -158,7 +213,7 @@ def _nearby_caption(page, xref: int) -> str:
     try:
         rect = page.get_image_rects(xref)[0]
         below = fitz.Rect(rect.x0, rect.y1, rect.x1, rect.y1 + 40)
-        return page.get_text("text", clip=below).strip()[:300]
+        return normalise(page.get_text("text", clip=below).strip())[:300]
     except Exception:
         return ""
 
@@ -192,7 +247,7 @@ def split_species(text: str) -> list[tuple[str, str]]:
 
 def parse_txt(path: Path) -> list[dict]:
     # Gutenberg files saved in text mode on Windows have "\r\r\n" endings, which would double every line break
-    text = path.read_bytes().decode("utf-8", errors="ignore").replace("\r\r\n", "\n").replace("\r\n", "\n")
+    text = normalise(path.read_bytes().decode("utf-8", errors="replace").replace("\r\r\n", "\n").replace("\r\n", "\n"))
     chunks = []
     for s, (species, body) in enumerate(split_species(text)):
         # every chunk of an account starts with its species name, so a chunk cut mid-account is still findable

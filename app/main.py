@@ -4,10 +4,11 @@
 """
 from __future__ import annotations
 
+import os
 import shutil
 import threading
 import time
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.responses import FileResponse, Response
@@ -20,7 +21,8 @@ from app.parsing import IMAGE_EXTS, parse_file
 from app.session import Session
 
 ROOT = Path(__file__).resolve().parents[1]
-DB, IMAGES, UPLOADS = ROOT / "data" / "index", ROOT / "data" / "extracted_images", ROOT / "data" / "uploads"
+DATA = Path(os.getenv("RAG_DATA_DIR", ROOT / "data"))  # override to serve a scratch copy (used for screenshots)
+DB, IMAGES, UPLOADS = DATA / "index", DATA / "extracted_images", DATA / "uploads"
 for d in (IMAGES, UPLOADS):
     d.mkdir(parents=True, exist_ok=True)
 
@@ -51,6 +53,9 @@ def upload(files: list[UploadFile] = File(...)):
         if Path(name).suffix.lower() not in allowed:
             report.append({"file": name, "error": "unsupported type"})
             continue
+        if name in index.sources():  # same name = same id: keep the indexed file, don't overwrite its images
+            report.append({"file": name, "skipped": "already indexed"})
+            continue
         dest = UPLOADS / name
         with dest.open("wb") as out:
             shutil.copyfileobj(f.file, out)
@@ -79,7 +84,7 @@ def query(q: Query):
     turn = session.add(q.query, q.modality, res["answer"], hits, res["cited"])
     for h in hits:
         if h["modality"] == "image":
-            h["image_url"] = "/images/" + Path(h["image_path"]).name
+            h["image_url"] = "/images/" + PureWindowsPath(h["image_path"]).name
         h.pop("image_path", None)
     return {"answer": res["answer"], "cited": res["cited"], "hits": hits, "attribution": turn["attribution"],
             "timing": {"retrieval_s": round(t_ret, 2), "total_s": round(time.time() - t0, 2)}}

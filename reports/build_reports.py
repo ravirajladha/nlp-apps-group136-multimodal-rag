@@ -172,7 +172,7 @@ def task_a():
               "test results and full-flow screenshots")
     s += [Spacer(1, 0.6 * cm), P("<b>Summary.</b> We built a question-answering web app over 25 public bird "
           "field guides and bird reports (long and short PDFs, plain-text books and painted plates). It "
-          "extracts prose, tables and embedded images, indexes text with MiniLM and images with CLIP plus an "
+          "extracts prose, tables, embedded images and vector-drawn charts, indexes text with MiniLM and images with CLIP plus an "
           "LLM-written caption in FAISS, and answers with OpenAI <i>gpt-5.4-mini</i>, which sees the "
           "retrieved text <i>and</i> the retrieved pictures and cites each fact as [T#] (text/table) or [I#] "
           "(image). A FastAPI back end serves a two-column page (answer | evidence with thumbnails, tables "
@@ -214,9 +214,10 @@ python -m pytest tests -q          # tests (set LIVE_LLM=1 to include one real L
             "dataset can be shared and recreated."),
           table([["Type (from brief)", "Count", "Files", "Source / licence"],
                  ["Long PDF (charts, tables, photos)", "2",
-                  "U.S. <i>State of the Birds</i> 2009 (36 pages) and 2025", "NABCI / USFWS, U.S. government work"],
-                 ["Short PDF (brochures)", "3", "NPS <i>Birds of DC Parks</i>; NPS <i>Birds and Observing Them</i>; "
-                  "USFWS <i>Freeland Boardwalk species guide</i>", "National Park Service, USFWS: public domain"],
+                  "U.S. <i>State of the Birds</i> 2009 (36 pages) and 2025 (11 PDF pages, each a two-page spread: "
+                  "22 printed pages)", "NABCI / USFWS, U.S. government work"],
+                 ["Short PDF (brochures)", "3", "NPS <i>Birds of DC Parks</i> (2 pages); NPS <i>Birds and Observing "
+                  "Them</i> (2); USFWS <i>Freeland Boardwalk species guide</i> (21 one-species cards)", "National Park Service, USFWS: public domain"],
                  ["Plain text (.txt)", "2", "Chester A. Reed, <i>Bird Guide: Land Birds East of the Rockies</i> "
                   "and <i>Western Bird Guide</i>", "Project Gutenberg #45630, #45918"],
                  ["Standalone images (.jpg)", "18", "Hand-painted plates from Reed's guide (cardinal, scarlet "
@@ -230,16 +231,18 @@ python -m pytest tests -q          # tests (set LIVE_LLM=1 to include one real L
             "stripped of the Gutenberg header/footer; the plates are taken from the same Gutenberg book so "
             "pictures and descriptions refer to the same species. Data is not committed (≈ 45 MB), only the "
             "script."),
-          P("<b>Indexed result</b> (full build, about 6 minutes on a laptop CPU): "
-            "<b>{TEXT}</b> text chunks, <b>{TABLES}</b> tables and <b>{IMAGES}</b> images "
-            "({FROM_PDF} extracted from the PDFs plus the 18 plates), all {CAPTIONED} images captioned.")]
+          P("<b>Indexed result</b> (full build: {INGEST}): "
+            "<b>{TEXT}</b> text chunks, <b>{TABLES}</b> tables and <b>{IMAGES}</b> images: {EMBEDDED} pictures embedded "
+            "in the PDFs, {VECTOR_FIGS} charts drawn as vector graphics (rendered by us, challenge 6) and the "
+            "{PLATES} plates; all {CAPTIONED} images captioned. Every number in this report is written to "
+            "<font face='Courier'>reports/facts.json</font> by <font face='Courier'>scripts/measure.py</font>.")]
 
     # 3 ---------------------------------------------------------------
     s += [P("3. System design", H1),
           boxes_diagram([
               [("Web UI (HTML/CSS/JS)\nupload · filter · 2 columns · export", "#e3efe8")],
               [("FastAPI  app/main.py\n/api/upload /api/query /api/export /images", "#ffffff")],
-              [("parsing.py\nPyMuPDF text+images", "#eef2fb"), ("parsing.py\npdfplumber tables", "#eef2fb"),
+              [("parsing.py\nPyMuPDF text, images, charts", "#eef2fb"), ("parsing.py\npdfplumber tables", "#eef2fb"),
                ("llm.py\nimage captions (ingest)", "#fbefe6")],
               [("MiniLM 384-d\ntext + tables", "#eef2fb"), ("CLIP ViT-B/32 512-d\nimage pixels", "#fbefe6"),
                ("MiniLM 384-d\nimage captions", "#fbefe6")],
@@ -248,9 +251,11 @@ python -m pytest tests -q          # tests (set LIVE_LLM=1 to include one real L
           ]),
           P("Figure 1. Components and data flow. Blue = text path, orange = visual path.", CAP),
           table([["Component", "What it does"],
-                 ["<font face='Courier'>app/parsing.py</font>", "Files to chunks. PyMuPDF gives page text and the "
-                  "embedded images (with their on-page rectangle, used to drop backgrounds and to grab the caption "
-                  "printed under a figure); pdfplumber gives tables, converted to markdown."],
+                 ["<font face='Courier'>app/parsing.py</font>", "Files to chunks. PyMuPDF gives page text, the "
+                  "embedded images (with their on-page rectangle, used to drop backdrops and to grab the caption "
+                  "printed under a figure) and the vector-drawn charts (clusters of drawing paths, rendered to PNG "
+                  "with their title); pdfplumber gives tables, converted to markdown. Old ligatures (œ, æ) are "
+                  "spelled out before embedding."],
                  ["<font face='Courier'>app/index.py</font>", "Three FAISS spaces: text+tables (MiniLM), image "
                   "pixels (CLIP), image captions (MiniLM), same row order for the two image spaces. Caption "
                   "cache so a rebuild never calls the LLM twice for the same image."],
@@ -273,13 +278,13 @@ python -m pytest tests -q          # tests (set LIVE_LLM=1 to include one real L
             "<i>All</i> = text + tables + images; <i>Text only</i> = prose chunks; <i>Images &amp; charts only</i> "
             "= images plus tables (tables are visual layout structures). The LLM receives the numbered "
             "evidence and the images, and must cite every fact; the UI turns the citations into chips and "
-            "marks the cited cards. Typical latency: retrieval well under 0.1 s, full answer 1–5 s.")]
+            "marks the cited cards. Measured latency (section 6): retrieval about 0.1 s, full answer 2–4 s.")]
 
     # 4 ---------------------------------------------------------------
     s += [P("4. Justification of chunking, embeddings and index", H1),
           table([["", "Text (prose)", "Tables", "Images (photos, plates, charts, maps)"],
                  ["Unit", "Paragraphs packed into chunks; field guides first split into one section per "
-                  "species, chunks prefixed with the species name", "One table = one chunk", "One image = one chunk"],
+                  "species, chunks prefixed with the species name", "One table = one chunk", "One image or chart = one chunk"],
                  ["Size", "800 characters (~130–170 words)", "Whole table, markdown", "≤ 1024 px long side"],
                  ["Overlap", "150 characters, snapped to word boundaries", "None (never split)", "n/a"],
                  ["Embedding", "all-MiniLM-L6-v2, 384-d", "all-MiniLM-L6-v2, 384-d",
@@ -305,7 +310,11 @@ python -m pytest tests -q          # tests (set LIVE_LLM=1 to include one real L
               "two books), chunks each account on its own so no chunk ever crosses into the next bird, and "
               "starts every continuation chunk with the species name in brackets (\"[Say Phœbe] Nest.—...\"). "
               "The name makes the chunk findable by species and tells the LLM whose facts these are "
-              "(challenge 7). Texts without such headings fall back to plain paragraph packing."]),
+              "(challenge 7). Texts without such headings fall back to plain paragraph packing.",
+              "<b>Spelling normalised.</b> The guides write \"Phœbe\" and \"Sayornis phœbe\"; MiniLM splits "
+              "\"œ\" into different word pieces than \"oe\", so a question about the phoebe scored {LIG_BEFORE} against "
+              "the Phoebe account ({LIG_AFTER} after spelling it out). All text, table cells and captions get œ→oe, "
+              "æ→ae before chunking (challenge 8)."]),
           P("Tables", H2),
           P("A table only means something with its header row: splitting it separates numbers from what they "
             "measure. Tables are therefore kept whole, as markdown (rows stay readable for both the embedding "
@@ -319,15 +328,17 @@ python -m pytest tests -q          # tests (set LIVE_LLM=1 to include one real L
               "That is exactly the illustrated-guide use case.",
               "But CLIP cannot read: chart axes, map legends and species names on a plate are invisible to it. So "
               "at ingest a vision-LLM writes a 2–3 sentence caption (species, colours, field marks; for charts "
-              "the variable and the trend), plus the text printed just under the figure in the PDF. The caption "
-              "is embedded with MiniLM.",
+              "the variable and the trend). To it we append the text printed just under the figure in the PDF "
+              "(for a rendered chart: its title, axis and legend labels) and, for the standalone plates, the "
+              "file name, which names the species. The caption is embedded with MiniLM. Because of the file "
+              "name, a question naming the species finds its plate even if the LLM caption missed the species.",
               "<b>Image score = CLIP(question, pixels) + MiniLM(question, caption).</b> Candidates come from both "
               "spaces (top 4k each), then every candidate gets both scores; the UI shows the two parts.",
               "Why not CLIP for text too: CLIP's text encoder reads only 77 tokens and is weak on prose; MiniLM "
               "is trained for semantic search and is fast on CPU."]),
           P("Vector database parameters", H2),
           *bullets([
-              "<b>FAISS IndexFlatIP</b> on L2-normalised vectors = exact cosine similarity. With ~1,300 vectors an "
+              "<b>FAISS IndexFlatIP</b> on L2-normalised vectors = exact cosine similarity. With ~1,500 vectors an "
               "exact scan takes under 5 ms, so an approximate index (IVF/HNSW) would only lose recall. At "
               "millions of vectors we would move to HNSW (M=32, efSearch≈64); see the Task B report.",
               "Three separate indexes because the spaces have different dimensions and meanings. Metadata "
@@ -352,14 +363,20 @@ python -m pytest tests -q          # tests (set LIVE_LLM=1 to include one real L
           table([["Challenge", "What happened", "Fix", "Result"],
                  ["1. Fake tables", "pdfplumber turns multi-column text boxes and page furniture of the "
                   "designed reports into \"tables\": paragraphs in one cell, page numbers in another, empty grids.",
-                  "Keep a table only if ≥ 2 rows and ≥ 2 columns, ≥ 50% of cells filled, average cell ≤ 60 chars and "
-                  "no cell > 200 chars (a real table holds values, not paragraphs).",
-                  "41 extracted tables → {TABLES} real ones; prose stays in the text chunks, no duplicates."],
-                 ["2. Background and decorative images", "The reports use full-page photo backgrounds, colour "
-                  "fills, divider strips and icons; they flooded image results.",
-                  "Drop images < 100 px, aspect ratio > 6:1, covering > 85% of the page, or near-uniform "
-                  "(grey-level std-dev < 8). Downscale the rest to ≤ 1024 px.",
-                  "Only figures, photos, charts and maps remain ({IMAGES} images); disk use per image fell sharply."],
+                  "Keep a table only if it has a header and ≥ 2 data rows, ≥ 2 columns, ≥ 50% of cells filled, average "
+                  "cell ≤ 60 chars and no cell > 200 chars (a real table holds values, not paragraphs). The 3-row "
+                  "minimum came from a grader's check: a chart title and subtitle (\"CBC Population / Trends for "
+                  "Common Eider\") had passed as a 2x2 table.",
+                  "pdfplumber returns {RAW_TABLES} grids ({CAND_TABLES} with ≥ 2 non-empty rows) → {TABLES} real tables, the listed-"
+                  "species table of the 2009 report (pp. 28 and 29); prose stays in the text chunks."],
+                 ["2. Background and decorative images", "The reports use colour fills, divider strips, icons and "
+                  "backdrops; they flooded image results. But a blanket \"drop full-page images\" rule also threw "
+                  "away real content: the DC parks brochure is flattened to one picture per page, and the 2009 "
+                  "report has full-bleed photos (a scarlet tanager on p.2).",
+                  "Drop images < 100 px, aspect ratio > 6:1, near-uniform (grey-level std-dev < 8), or covering "
+                  "> 85% of the page <i>under other images</i>; a page's only image is kept. Downscale to ≤ 1024 px.",
+                  "Figures, photos, charts and maps remain ({IMAGES} images); the DC brochure now gives "
+                  "{DC_IMAGES} images instead of 0."],
                  ["3. LLM quota", "We started with Gemini. Its free tier allows 20 requests per day per model, "
                   "too few to caption {IMAGES} images, let alone answer questions.",
                   "Provider switch in <font face='Courier'>llm.py</font>: OpenAI gpt-5.4-mini (vision) by default, "
@@ -375,9 +392,15 @@ python -m pytest tests -q          # tests (set LIVE_LLM=1 to include one real L
                  ["5. Chunk borders", "Overlap cut mid-word (\"ings\" from \"wings\"), hurting readability and "
                   "keyword match.", "Snap chunk ends and overlap starts to word boundaries.",
                   "Covered by tests."],
-                 ["6. Charts without data", "A chart's numbers are pixels; CLIP sees \"a bar chart\" only.",
-                  "LLM caption states the variable and trend; the answer model receives the image.",
-                  "Chart questions return the right chart (section 6)."],
+                 ["6. Charts that are not images", "The reports' trend charts are vector drawings, not embedded "
+                  "pictures, so PyMuPDF's image list never contained them: at first <i>no chart was indexed</i>, and "
+                  "\"grassland trend chart\" returned a meadow photo. Even rendered, a chart's numbers are pixels to "
+                  "CLIP.",
+                  "Find charts as clusters of drawing paths (≥ 120×80 pt, ≥ 20 strokes, ≤ 60 words, aspect ≤ 3.5, "
+                  "not under an embedded photo), render them at 150 dpi with the title above, keep their labels as "
+                  "nearby text; the LLM caption states variable and trend; the answer model receives the image.",
+                  "{VECTOR_FIGS} charts indexed (population indicators, grassland, aridland, marsh, arctic, geese, "
+                  "conservation-concern bars, the 2025 concern donut); the chart questions in section 6 find them."],
                  ["7. Chunks that span species", "Reed's books run species accounts together, so an 800-char "
                   "chunk could begin with the end of one bird and continue with the next. Asked what the phoebe "
                   "eats, the LLM cited a chunk whose first sentence (\"grasshoppers, mice and an occasional small "
@@ -385,7 +408,15 @@ python -m pytest tests -q          # tests (set LIVE_LLM=1 to include one real L
                   "(\\r\\r\\n), so every wrapped line looked like its own paragraph.",
                   "Two stricter prompt rules did not stop it, so we fixed the data: normalise line endings, split "
                   "the guides at species headings, prefix every chunk with its species name (section 4).",
-                  "{CH7_RESULT}"]],
+                  "{CH7_RESULT}"],
+                 ["8. Old spelling", "Asked where the phoebe nests and what it eats, retrieval returned Say's "
+                  "Phoebe, a magpie and two warblers but never the eastern guide's Phoebe account, which says it "
+                  "watches for passing insects. The answer said the food was not stated.",
+                  "The account is spelled \"PHŒBE\" / \"Sayornis phœbe\"; the embedder tokenises œ differently "
+                  "from oe (score {LIG_BEFORE}, {LIG_AFTER} after). Spell ligatures out at parse time.",
+                  "{CH8_RESULT} Side effect: {SPECIES_GAIN} accounts whose Latin name has æ (<i>Chætura</i> swifts, "
+                  "<i>Bæolophus</i> titmice) were not detected as headings before and had been merged into the previous "
+                  "bird's chunks; they now get their own sections."]],
                 [0.15, 0.3, 0.33, 0.22])]
 
     # 6 ---------------------------------------------------------------
@@ -398,23 +429,27 @@ python -m pytest tests -q          # tests (set LIVE_LLM=1 to include one real L
           P("<b>Retrieval check.</b> {EVAL_INTRO}"),
           "EVAL_TABLE",
           P("<b>Latency</b> on the laptop CPU: retrieval {LAT_RET}; answer with images {LAT_TOT} end to end. "
-            "<b>Ingest</b> of the full corpus: about 6 minutes (most of it pdfplumber on the 2025 report)."),
+            "<b>Ingest</b> of the full corpus: {INGEST} (most of it pdfplumber on the 2025 report)."),
           P("<b>Exported session</b> (reports/sample_exports/): {EXPORT_SUMMARY}")]
 
     # 7 ---------------------------------------------------------------
-    s += [PageBreak(), P("7. Full-flow screenshots", H1)]
+    s += [P("7. Full-flow screenshots", H1)]
     shots = [("01_home.png", "Start page: index statistics (text chunks, tables, images, captioned) and the model."),
              ("02_bulk_upload.png", "Bulk upload of three file types at once (PDF brochure, .txt book, .jpg plate) "
-              "with per-file counts of text chunks, tables and images."),
+              "that were not yet in the index, with per-file counts of what was added; the statistics at the "
+              "top grow from Figure 2 to the full corpus. (The screenshots run on a scratch copy of the index "
+              "built without these three files, <font face='Courier'>scripts/screenshots.py</font>.)"),
              ("03_all_modalities.png", "<i>All modalities</i>: the answer (left) cites text [T#] and the painted "
               "plate [I#]; evidence (right) shows excerpts, thumbnails, similarity scores and the text vs visual "
               "attribution bar."),
-             ("04_text_only.png", "<i>Text only</i> filter: only prose chunks are retrieved and cited (100% text). "
-              "Species-aware chunking at work (challenge 7): the second chunk is labelled [American Magpie], so "
-              "the answer no longer gives the magpie's food as the phoebe's and says the food is not stated."),
-             ("05_images_charts_only.png", "<i>Images &amp; charts only</i>: tables (rendered as HTML) and "
-              "charts/photos from the bird reports, with CLIP + caption scores."),
-             ("06_image_viewer.png", "Clicking a thumbnail opens the full image with its caption."),
+             ("04_text_only.png", "<i>Text only</i> filter: only prose chunks are retrieved and cited (100% text). The eastern "
+              "guide's Phoebe account, missed before the spelling fix (challenge 8), is retrieved and the answer "
+              "now gives the food (insects) as well as the nest."),
+             ("05_images_charts_only.png", "<i>Images &amp; charts only</i>: the listed-species table (rendered as HTML) and the "
+              "rendered vector charts (Grassland Bird Indicator, Bird Population Indicators, ...) with CLIP + "
+              "caption scores; the answer reads the trend off the charts (challenge 6)."),
+             ("06_image_viewer.png", "Clicking a thumbnail opens the full image (here a rendered chart) with its "
+              "caption."),
              ("07_citation_click.png", "Clicking a citation chip in the answer scrolls to and highlights the cited "
               "evidence."),
              ("08_export_buttons.png", "Session bar: number of questions and average text/visual share, with "
@@ -427,6 +462,11 @@ python -m pytest tests -q          # tests (set LIVE_LLM=1 to include one real L
     s += [P("8. Limitations and next steps", H1),
           *bullets(["Scanned pages without a text layer are not OCR'd; page-level visual retrieval (Task B, "
                     "ColPali) removes this gap.",
+                    "Vector charts are found by a heuristic (size, stroke count, word count); charts smaller than "
+                    "120×80 pt (the 2025 report's header donuts) and charts merged with a map into one large "
+                    "drawing are missed. Page-level retrieval (Task B) removes this heuristic too.",
+                    "The retrieval check has {EVAL_N} questions; it shows the pipeline works on the cases we "
+                    "fixed, not a benchmark score.",
                     "Numeric questions over tables rely on the LLM reading markdown; Task B proposes a SQL "
                     "sub-pipeline for exact aggregation.",
                     "Images are served from local disk as PNG; Task B moves them to object storage with "
@@ -446,11 +486,12 @@ def task_b():
     s += [PageBreak(), P("0. Starting point and what breaks at scale", H1),
           P("Today (Task A) a PDF is taken apart into text chunks, pdfplumber tables and embedded images; text and "
             "captions are embedded with MiniLM, pixels with CLIP, all in exact FAISS indexes, and images are "
-            "saved as PNG on the API server's disk. That works for 25 files. Three things break as the "
+            "saved as PNG/JPG on the API server's disk. That works for 25 files. Three things break as the "
             "collection grows to thousands of guides and reports:"),
           *bullets(["<b>Parsing is the weakest link.</b> Designed reports put text in columns, sidebars and "
                     "images; scanned guides have no text layer; charts carry their meaning in pixels. Every "
-                    "fix (table filter, background filter, captions) is a heuristic that has to be re-tuned.",
+                    "fix (table filter, background filter, chart detection, captions) is a heuristic that has to be "
+                    "re-tuned.",
                     "<b>Numbers are approximate.</b> A question like \"average decline across all grassland "
                     "species\" needs arithmetic over table rows; an LLM reading markdown makes mistakes.",
                     "<b>Images are heavy.</b> Full-size PNGs live next to the API process, every result page "
@@ -475,7 +516,8 @@ def task_b():
             "beat text pipelines built on OCR + captioning, while indexing pages several times faster."),
           P("Why it removes our parsing pipeline", H2),
           table([["Current step for a PDF", "With page-level ColPali"],
-                 ["PyMuPDF text + pdfplumber tables + fake-table filter", "Not needed: tables are read in place "
+                 ["PyMuPDF text + pdfplumber tables + fake-table filter + vector-chart detection", "Not needed: tables "
+                  "and charts are read in place "
                   "from the page image"],
                  ["Embedded image extraction, background/decoration filters", "Not needed: the page is the unit; "
                   "decoration simply does not match queries"],
@@ -546,12 +588,13 @@ def task_b():
               "percent, or one small LLM call) decides whether the question needs computation.",
               "<b>Generate SQL</b> with the schemas and sample rows of only the top-3 retrieved tables in the "
               "prompt (small prompt, fewer hallucinated columns). Example over the endangered-species table "
-              "of the 2009 <i>State of the Birds</i> report (pp. 28–29: taxon, status, habitat, trend, current "
-              "population), which today the LLM has to count by reading markdown:"]),
+              "of the 2009 <i>State of the Birds</i> report (taxon, status, habitat, trend, current population). "
+              "pdfplumber returns it as two tables, p. 28 and p. 29, with the same header row; the normaliser "
+              "appends continuation pages into one SQL table. Today the LLM has to count it by reading markdown:"]),
           code("""
 -- "How many listed species are decreasing in each habitat, and how many birds are left?"
 SELECT habitat, COUNT(*) AS decreasing_species, SUM(current_population) AS birds_left
-FROM t_sotb2009_p28_0
+FROM t_sotb2009_listed_species        -- pp. 28 + 29, merged at ingest
 WHERE trend LIKE '%decreas%'
 GROUP BY habitat ORDER BY decreasing_species DESC;"""),
           *bullets([
@@ -705,7 +748,7 @@ PAPERS = [
                 "MiniCPM-V, trained with a contrastive loss), retrieve pages, and give the page images directly "
                 "to a VLM generator. Studies several ways to feed multiple pages (concatenation, weighted "
                 "selection, multi-image VLMs).",
-         results="Reports a 25–39% relative end-to-end improvement over traditional text-based RAG on "
+         results="Reports a 20–40% end-to-end improvement over traditional text-based RAG on "
                  "multi-modality document QA benchmarks, with better data efficiency in training the retriever.",
          limits="Requires capable VLMs and GPU encoding; page images cost many vision tokens at generation.",
          use="Supports our choice to send the actual images to the answering model and is the basis of the "

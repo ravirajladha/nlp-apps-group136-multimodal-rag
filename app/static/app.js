@@ -116,6 +116,7 @@ async function upload(fileList) {
     const d = await r.json();
     $("upStatus").innerHTML = d.files.map((f) => f.error
       ? `✗ ${esc(f.file)}: ${esc(f.error)}`
+      : f.skipped ? `– ${esc(f.file)}: ${esc(f.skipped)}`
       : `✓ ${esc(f.file)}: ${f.text} text, ${f.table} tables, ${f.image} images`).join("<br>") + ` <br>(${d.seconds}s)`;
     loadStats();
   } catch (err) {

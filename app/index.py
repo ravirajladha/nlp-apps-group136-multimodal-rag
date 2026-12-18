@@ -17,7 +17,7 @@ from __future__ import annotations
 import json
 import threading
 from functools import lru_cache
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 import faiss
 import numpy as np
@@ -86,7 +86,7 @@ class _Space:
 
 
 class Index:
-    """Images live in two spaces: their pixels (CLIP, 'images') and their Gemini caption (MiniLM, 'captions'),
+    """Images live in two spaces: their pixels (CLIP, 'images') and their LLM caption (MiniLM, 'captions'),
     same row order in both. Image score = CLIP(query, pixels) + MiniLM(query, caption): CLIP catches what a
     picture looks like, the caption catches names and chart content that CLIP can't read."""
 
@@ -95,11 +95,22 @@ class Index:
         self.text = _Space(db_dir, "text", 384)
         self.images = _Space(db_dir, "images", 512)
         self.captions = _Space(db_dir, "captions", 384)
-        self.f_cache = db_dir / "caption_cache.json"  # survives a rebuild, so Gemini is called once per image
+        self.image_dir = db_dir.parent / "extracted_images"
+        self.f_cache = db_dir / "caption_cache.json"  # survives a rebuild, so the LLM is called once per image
         self.cache = json.loads(self.f_cache.read_text(encoding="utf-8")) if self.f_cache.exists() else {}
 
+    def sources(self) -> set[str]:
+        """File names already in the index (an upload with the same name is skipped, never overwritten)."""
+        return {r["source"] for r in self.text.rows} | {r["source"] for r in self.images.rows}
+
+    def image_file(self, p: str) -> str:
+        """The stored path, or, if the index was built on another machine, the same file name in our image dir."""
+        if Path(p).exists():
+            return p
+        return str(self.image_dir / PureWindowsPath(p).name)  # PureWindowsPath splits on both / and \\
+
     def _caption_missing(self, chunks: list[dict], workers: int = 8):
-        """Ask Gemini for captions of images not in the cache, a few in parallel."""
+        """Ask the vision-LLM for captions of images not in the cache, a few in parallel."""
         from concurrent.futures import ThreadPoolExecutor
         from app.llm import LLMError, QuotaExhausted, caption_image
 
@@ -148,7 +159,8 @@ class Index:
                 c["caption"] = self._caption(c)
             self.images.add(img, embed_images([c["image_path"] for c in img]))
             self.captions.add(img, embed_texts([c["caption"] for c in img]))
-        return {m: sum(c["modality"] == m for c in chunks) for m in ("text", "table", "image")}
+        added = txt + img  # only what was new: a chunk already in the index is not counted again
+        return {m: sum(c["modality"] == m for c in added) for m in ("text", "table", "image")}
 
     def recaption(self) -> int:
         """Caption images that are still missing an LLM caption (e.g. after a quota stop) and rebuild
@@ -177,7 +189,7 @@ class Index:
                 continue
             clip = float(self.images.vector(row) @ q_clip)
             cap = float(self.captions.vector(row) @ q_txt) if has_caps else 0.0
-            out.append({**r, "clip_score": round(clip, 4), "caption_score": round(cap, 4),
+            out.append({**r, "image_path": self.image_file(r["image_path"]), "clip_score": round(clip, 4), "caption_score": round(cap, 4),
                         "score": round(clip + cap, 4)})
         return sorted(out, key=lambda h: -h["score"])[:k]
 

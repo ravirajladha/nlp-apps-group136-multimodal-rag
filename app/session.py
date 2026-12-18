@@ -17,11 +17,12 @@ VISUAL = {"image", "table"}
 def attribution(hits: list[dict], cited: list[str]) -> dict:
     used = [h for h in hits if h.get("label") in cited] or hits
     if not used:
-        return {"text_pct": 0.0, "visual_pct": 0.0, "basis": "none"}
+        return {"text_pct": 0.0, "visual_pct": 0.0, "basis": "none", "n_text": 0, "n_visual": 0}
     vis = sum(h["modality"] in VISUAL for h in used)
     return {"text_pct": round(100 * (len(used) - vis) / len(used), 1),
             "visual_pct": round(100 * vis / len(used), 1),
-            "basis": "cited" if cited else "retrieved"}
+            "basis": "cited" if any(h.get("label") in cited for h in hits) else "retrieved",
+            "n_text": len(used) - vis, "n_visual": vis}
 
 
 class Session:
@@ -46,8 +47,13 @@ class Session:
 
     def summary(self) -> dict:
         n = len(self.turns)
-        avg = lambda k: round(sum(t["attribution"][k] for t in self.turns) / n, 1) if n else 0.0
-        return {"questions": n, "avg_text_pct": avg("text_pct"), "avg_visual_pct": avg("visual_pct")}
+        if not n:
+            return {"questions": 0, "avg_text_pct": 0.0, "avg_visual_pct": 0.0}
+        # average of exact shares (not of the rounded percentages)
+        share = lambda k: sum(t["attribution"][k] / max(t["attribution"]["n_text"] + t["attribution"]["n_visual"], 1)
+                              for t in self.turns) / n
+        return {"questions": n, "avg_text_pct": round(100 * share("n_text"), 1),
+                "avg_visual_pct": round(100 * share("n_visual"), 1)}
 
     def to_json(self) -> str:
         return json.dumps({"summary": self.summary(), "turns": self.turns}, indent=2, ensure_ascii=False)

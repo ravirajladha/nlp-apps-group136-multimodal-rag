@@ -45,7 +45,28 @@ def test_real_table_kept_text_box_rejected():
     assert _is_real_table(grid)
     prose = "Birds are a priceless part of America's heritage. " * 8
     assert not _is_real_table([["", "", prose], ["", "", "7"]])        # text box with a page number
-    assert not _is_real_table([["a", "", "", ""], ["", "", "", "b"]])  # mostly empty
+    assert not _is_real_table([["a", "", "", ""], ["", "", "", "b"], ["c", "", "", ""]])  # mostly empty
+    # 2025 report p.6: a figure title read as a 2x2 "table"
+    assert not _is_real_table([["CBC Population", "Trends for Common Eider"], ["American Common Eider", ""]])
+
+
+def test_vector_chart_is_rendered_as_an_image(tmp_path):
+    import pymupdf
+    doc = pymupdf.open()
+    page = doc.new_page()
+    page.insert_text((72, 60), "Some body text about birds.")
+    page.insert_text((100, 95), "Grassland Bird Indicator")
+    x0, y0 = 100, 300
+    page.draw_line((x0, y0), (x0 + 300, y0)); page.draw_line((x0, y0), (x0, y0 - 180))   # axes
+    for i in range(40):                                                                   # a zig-zag series
+        page.draw_line((x0 + 7 * i, y0 - 100 + (i % 5) * 9), (x0 + 7 * (i + 1), y0 - 100 + ((i + 1) % 5) * 9),
+                       color=(0.8, 0.1, 0.1), width=2)
+    page.insert_text((x0 + 60, y0 - 190), "Grassland Bird Indicator")
+    pdf = tmp_path / "report.pdf"
+    doc.save(pdf)
+    figs = [c for c in parse_file(pdf, tmp_path / "img") if c["modality"] == "image"]
+    assert len(figs) == 1 and "_fig" in figs[0]["image_path"] and "Grassland" in figs[0]["content"]
+    assert Image.open(figs[0]["image_path"]).size[0] > 300
 
 
 def test_image_filter():
@@ -84,7 +105,8 @@ def test_field_guide_split_by_species(tmp_path):
     assert chunks[0] == "Introduction to the guide."
     phoebe = [c for c in chunks if "Nests under" in c]
     assert len(phoebe) > 1
-    assert all(c.startswith(("PHŒBE", "[Phœbe] ")) for c in phoebe), "every chunk must name its species"
+    assert all(c.startswith(("PHOEBE", "[Phoebe] ")) for c in phoebe), "every chunk must name its species"
+    assert all("œ" not in c and "æ" not in c for c in chunks), "ligatures are spelled out for the embedder"
     assert all("Eats grasshoppers" not in c for c in phoebe), "a chunk ran into the next species"
     assert any(c.startswith("GLOSSY IBIS") and "Eats grasshoppers" in c for c in chunks)
     assert not any("\n\n\n" in c or "[Illustration" in c for c in chunks)
@@ -98,7 +120,8 @@ HITS = [{"label": "T1", "modality": "text", "source": "a.txt", "page": 0, "score
 
 
 def test_attribution_uses_cited_sources():
-    assert attribution(HITS, ["T1", "I1"]) == {"text_pct": 50.0, "visual_pct": 50.0, "basis": "cited"}
+    assert attribution(HITS, ["T1", "I1"]) == {"text_pct": 50.0, "visual_pct": 50.0, "basis": "cited",
+                                               "n_text": 1, "n_visual": 1}
     assert attribution(HITS, ["T1"])["text_pct"] == 100.0
     a = attribution(HITS, [])  # nothing cited -> fall back to everything retrieved
     assert a["basis"] == "retrieved" and a["text_pct"] + a["visual_pct"] == pytest.approx(100, abs=0.2)
@@ -110,6 +133,8 @@ def test_session_export_json_and_csv():
     s.add("q2", "text", "answer [T1]", HITS[:1], ["T1"])
     data = json.loads(s.to_json())
     assert data["summary"] == {"questions": 2, "avg_text_pct": 75.0, "avg_visual_pct": 25.0}
+    s.add("q3", "all", "answer [T1][T2][I1]", HITS, ["T1", "T2", "I1"])  # 1/3 text: exact mean, not mean of 33.3
+    assert s.summary() == {"questions": 3, "avg_text_pct": 61.1, "avg_visual_pct": 38.9}
     rows = list(csv.reader(io.StringIO(s.to_csv())))
     assert rows[0][:3] == ["n", "time", "query"] and rows[1][2] == "q1" and rows[-1][0] == "SUMMARY"
 
@@ -223,6 +248,7 @@ def test_bulk_upload_into_a_scratch_index(client, tmp_path, monkeypatch):
     from app.index import Index
     monkeypatch.setattr(main, "index", Index(tmp_path / "idx"))  # never touch the real index
     monkeypatch.setattr(main, "UPLOADS", tmp_path)
+    monkeypatch.setattr(main, "IMAGES", tmp_path / "img")  # nor the real image folder
     monkeypatch.setattr(llm, "caption_image", lambda path: "grey noise pattern")
     note = b"The Blue Jay caches acorns in autumn and mimics the Red-shouldered Hawk."
     png = io.BytesIO()
@@ -234,6 +260,9 @@ def test_bulk_upload_into_a_scratch_index(client, tmp_path, monkeypatch):
     assert by["jay.txt"]["text"] == 1 and by["noise.png"]["image"] == 1 and "error" in by["bad.docx"]
     d = ask(c, "Which bird hides acorns?", "text")
     assert "Blue Jay" in d["hits"][0]["content"]
+    # the same name again is skipped, so an indexed image is never overwritten on disk
+    r = c.post("/api/upload", files=[("files", ("noise.png", b"other bytes", "image/png"))]).json()
+    assert r["files"][0].get("skipped") == "already indexed"
 
 
 @pytest.mark.skipif(not LIVE, reason="set LIVE_LLM=1 for a real LLM call")

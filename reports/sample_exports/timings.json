@@ -1,0 +1,26 @@
+[
+ {
+  "query": "What does a scarlet tanager look like?",
+  "modality": "all",
+  "retrieval_s": 0.12,
+  "total_s": 3.6
+ },
+ {
+  "query": "Where does the phoebe build its nest and what does it eat?",
+  "modality": "text",
+  "retrieval_s": 0.03,
+  "total_s": 1.9
+ },
+ {
+  "query": "What do the charts show about grassland bird populations?",
+  "modality": "visual",
+  "retrieval_s": 0.12,
+  "total_s": 2.33
+ },
+ {
+  "query": "Which habitats have the most bird species of conservation concern?",
+  "modality": "all",
+  "retrieval_s": 0.12,
+  "total_s": 1.93
+ }
+]

@@ -1,20 +1,22 @@
 {
   "summary": {
     "questions": 4,
-    "avg_text_pct": 58.4,
-    "avg_visual_pct": 41.6
+    "avg_text_pct": 37.5,
+    "avg_visual_pct": 62.5
   },
   "turns": [
     {
       "n": 1,
-      "time": "2026-12-17T16:30:45",
+      "time": "2026-12-18T21:59:08",
       "query": "What does a scarlet tanager look like?",
       "modality_filter": "all",
-      "answer": "A scarlet tanager’s male is scarlet with black wings and tail [T2][T4][I1]. The female is greenish yellow with blackish wings, and in the image she looks olive-tan overall with darker wings [T2][I1]. It is a small bird about 7½ inches long [T2][T4].",
+      "answer": "A scarlet tanager male is scarlet and black [T2], with a brilliant scarlet-red body and dark black wings and tail in the image [I1]. The female is greenish yellow and blackish [T2], and the image shows her as more muted olive-tan overall with darker brownish wings [I1]. It is about 7½ inches long [T2].",
       "attribution": {
-        "text_pct": 66.7,
-        "visual_pct": 33.3,
-        "basis": "cited"
+        "text_pct": 50.0,
+        "visual_pct": 50.0,
+        "basis": "cited",
+        "n_text": 1,
+        "n_visual": 1
       },
       "sources": [
         {
@@ -50,7 +52,7 @@
           "source": "reed_bird_guide_land_birds_east.txt",
           "page": 0,
           "score": 0.5856,
-          "cited": true,
+          "cited": false,
           "image": null
         },
         {
@@ -83,33 +85,35 @@
         {
           "label": "I3",
           "modality": "image",
+          "source": "state_of_the_birds_2009_us.pdf",
+          "page": 2,
+          "score": 0.8298,
+          "cited": false,
+          "image": "state_of_the_birds_2009_us_p2_0.png"
+        },
+        {
+          "label": "I4",
+          "modality": "image",
           "source": "cardinal.jpg",
           "page": 0,
           "score": 0.8086,
           "cited": false,
           "image": "cardinal.jpg"
-        },
-        {
-          "label": "I4",
-          "modality": "image",
-          "source": "state_of_the_birds_2009_us.pdf",
-          "page": 26,
-          "score": 0.7691,
-          "cited": false,
-          "image": "state_of_the_birds_2009_us_p26_2.png"
         }
       ]
     },
     {
       "n": 2,
-      "time": "2026-12-17T16:30:49",
+      "time": "2026-12-18T21:59:12",
       "query": "Where does the phoebe build its nest and what does it eat?",
       "modality_filter": "text",
-      "answer": "The phoebe builds its nest on the heavy beam of an old bridge, in old mills among falling timbers, or in a dark corner; it may also nest in a crevice of a cliff or ledge [T1]. Its food is not given in the evidence, so I can’t answer that part [T1].",
+      "answer": "The phoebe builds its nest of mud, grasses, and moss, plastered to the sides of beams or logs under bridges, culverts, or barns [T4]. It eats insects, as indicated by the note that it waits for insects to pass [T2].",
       "attribution": {
         "text_pct": 100.0,
         "visual_pct": 0.0,
-        "basis": "cited"
+        "basis": "cited",
+        "n_text": 2,
+        "n_visual": 0
       },
       "sources": [
         {
@@ -117,17 +121,17 @@
           "modality": "text",
           "source": "reed_western_bird_guide.txt",
           "page": 0,
-          "score": 0.7893,
-          "cited": true,
+          "score": 0.7505,
+          "cited": false,
           "image": null
         },
         {
           "label": "T2",
           "modality": "text",
-          "source": "reed_western_bird_guide.txt",
+          "source": "reed_bird_guide_land_birds_east.txt",
           "page": 0,
-          "score": 0.5451,
-          "cited": false,
+          "score": 0.6274,
+          "cited": true,
           "image": null
         },
         {
@@ -135,17 +139,17 @@
           "modality": "text",
           "source": "reed_western_bird_guide.txt",
           "page": 0,
-          "score": 0.5264,
+          "score": 0.5985,
           "cited": false,
           "image": null
         },
         {
           "label": "T4",
           "modality": "text",
-          "source": "reed_western_bird_guide.txt",
+          "source": "reed_bird_guide_land_birds_east.txt",
           "page": 0,
-          "score": 0.5216,
-          "cited": false,
+          "score": 0.5487,
+          "cited": true,
           "image": null
         },
         {
@@ -153,7 +157,7 @@
           "modality": "text",
           "source": "reed_western_bird_guide.txt",
           "page": 0,
-          "score": 0.504,
+          "score": 0.5451,
           "cited": false,
           "image": null
         }
@@ -161,14 +165,16 @@
     },
     {
       "n": 3,
-      "time": "2026-12-17T16:30:53",
+      "time": "2026-12-18T21:59:16",
       "query": "What do the charts show about grassland bird populations?",
       "modality_filter": "visual",
-      "answer": "The charts show that grassland bird populations are generally low and declining, with several grassland species listed as endangered or threatened [T1][T2]. For example, the Greater Prairie-Chicken (Attwater’s) dropped from 1 million in the early 20th century to 72, with a “decreasing” trend [T1]. The Northern Bobwhite (Masked) was extirpated in the late 1800s and has only 10 current birds, with “never fully established” as its trend [T1]. The Aplomado Falcon (Northern) also shows a “slow increase” but is still only at 100 [T1]. Grasshopper Sparrow (Florida) is marked “stable or slight decrease,” with 400 current birds [T2]. The images reinforce the grassland theme: one shows a songbird standing in tall grass [I2], and another shows a grassy prairie landscape [I3].",
+      "answer": "The charts show that grassland bird populations have declined over time. The “Grassland Bird Indicator” drops from around 0% in 1968 to roughly -30% to -40% by the 2000s [I1]. In the combined “Bird Population Indicators” chart, the grassland line also trends downward across the period, ending near -30% to -40% [I2]. The table supports this with grassland species such as Greater Prairie-Chicken (Attwater’s) decreasing from 1 million historically to 72 current [T1], and Grasshopper Sparrow (Florida) declining from 600 to 400 [T2].",
       "attribution": {
         "text_pct": 0.0,
         "visual_pct": 100.0,
-        "basis": "cited"
+        "basis": "cited",
+        "n_text": 0,
+        "n_visual": 4
       },
       "sources": [
         {
@@ -192,133 +198,135 @@
         {
           "label": "I1",
           "modality": "image",
-          "source": "state_of_the_birds_2025_us.pdf",
-          "page": 11,
-          "score": 0.9345,
-          "cited": false,
-          "image": "state_of_the_birds_2025_us_p11_6.png"
+          "source": "state_of_the_birds_2009_us.pdf",
+          "page": 8,
+          "score": 1.0965,
+          "cited": true,
+          "image": "state_of_the_birds_2009_us_p8_fig0.png"
         },
         {
           "label": "I2",
           "modality": "image",
           "source": "state_of_the_birds_2009_us.pdf",
-          "page": 23,
-          "score": 0.8746,
+          "page": 5,
+          "score": 1.0861,
           "cited": true,
-          "image": "state_of_the_birds_2009_us_p23_1.png"
+          "image": "state_of_the_birds_2009_us_p5_fig0.png"
         },
         {
           "label": "I3",
           "modality": "image",
           "source": "state_of_the_birds_2009_us.pdf",
-          "page": 8,
-          "score": 0.834,
-          "cited": true,
-          "image": "state_of_the_birds_2009_us_p8_2.png"
+          "page": 6,
+          "score": 0.9652,
+          "cited": false,
+          "image": "state_of_the_birds_2009_us_p6_fig0.png"
         },
         {
           "label": "I4",
           "modality": "image",
-          "source": "state_of_the_birds_2009_us.pdf",
-          "page": 9,
-          "score": 0.8153,
+          "source": "state_of_the_birds_2025_us.pdf",
+          "page": 11,
+          "score": 0.9345,
           "cited": false,
-          "image": "state_of_the_birds_2009_us_p9_1.png"
+          "image": "state_of_the_birds_2025_us_p11_6.png"
         }
       ]
     },
     {
       "n": 4,
-      "time": "2026-12-17T16:30:57",
-      "query": "What does a scarlet tanager look like?",
+      "time": "2026-12-18T21:59:21",
+      "query": "Which habitats have the most bird species of conservation concern?",
       "modality_filter": "all",
-      "answer": "A scarlet tanager male is scarlet and black, with a brilliant scarlet-red body and dark black wings and tail [T2][T4][I1]. The female is greenish yellow and blackish, and the image shows her as a muted olive-tan bird with darker wings [T2][I1]. It is about 7½ inches long [T2][T4].",
+      "answer": "Hawaiian habitats have the most species of conservation concern: the stacked bar chart shows Hawaiian highest overall, with the largest combined share of federally threatened/endangered and additional species of conservation concern [I1]. After Hawaiian, the next highest appear to be oceanic and grassland habitats, while forest and urban are lowest [I1].",
       "attribution": {
-        "text_pct": 66.7,
-        "visual_pct": 33.3,
-        "basis": "cited"
+        "text_pct": 0.0,
+        "visual_pct": 100.0,
+        "basis": "cited",
+        "n_text": 0,
+        "n_visual": 1
       },
       "sources": [
         {
           "label": "T1",
           "modality": "text",
-          "source": "reed_bird_guide_land_birds_east.txt",
-          "page": 0,
-          "score": 0.674,
+          "source": "state_of_the_birds_2009_us.pdf",
+          "page": 33,
+          "score": 0.7176,
           "cited": false,
           "image": null
         },
         {
           "label": "T2",
           "modality": "text",
-          "source": "reed_bird_guide_land_birds_east.txt",
-          "page": 0,
-          "score": 0.6658,
-          "cited": true,
+          "source": "state_of_the_birds_2009_us.pdf",
+          "page": 34,
+          "score": 0.714,
+          "cited": false,
           "image": null
         },
         {
           "label": "T3",
           "modality": "text",
-          "source": "reed_western_bird_guide.txt",
-          "page": 0,
-          "score": 0.5968,
+          "source": "state_of_the_birds_2009_us.pdf",
+          "page": 33,
+          "score": 0.7005,
           "cited": false,
           "image": null
         },
         {
           "label": "T4",
           "modality": "text",
-          "source": "reed_bird_guide_land_birds_east.txt",
-          "page": 0,
-          "score": 0.5856,
-          "cited": true,
+          "source": "state_of_the_birds_2009_us.pdf",
+          "page": 33,
+          "score": 0.6964,
+          "cited": false,
           "image": null
         },
         {
           "label": "T5",
           "modality": "text",
-          "source": "reed_bird_guide_land_birds_east.txt",
-          "page": 0,
-          "score": 0.5663,
+          "source": "state_of_the_birds_2025_us.pdf",
+          "page": 3,
+          "score": 0.6949,
           "cited": false,
           "image": null
         },
         {
           "label": "I1",
           "modality": "image",
-          "source": "scarlet_tanager.jpg",
-          "page": 0,
-          "score": 1.0634,
+          "source": "state_of_the_birds_2009_us.pdf",
+          "page": 4,
+          "score": 0.9455,
           "cited": true,
-          "image": "scarlet_tanager.jpg"
+          "image": "state_of_the_birds_2009_us_p4_fig0.png"
         },
         {
           "label": "I2",
           "modality": "image",
-          "source": "american_goldfinch.jpg",
-          "page": 0,
-          "score": 0.8806,
+          "source": "state_of_the_birds_2009_us.pdf",
+          "page": 5,
+          "score": 0.8499,
           "cited": false,
-          "image": "american_goldfinch.jpg"
+          "image": "state_of_the_birds_2009_us_p5_fig0.png"
         },
         {
           "label": "I3",
           "modality": "image",
-          "source": "cardinal.jpg",
-          "page": 0,
-          "score": 0.8086,
+          "source": "nps_birds_of_dc_parks_brochure.pdf",
+          "page": 2,
+          "score": 0.8265,
           "cited": false,
-          "image": "cardinal.jpg"
+          "image": "nps_birds_of_dc_parks_brochure_p2_0.png"
         },
         {
           "label": "I4",
           "modality": "image",
           "source": "state_of_the_birds_2009_us.pdf",
-          "page": 26,
-          "score": 0.7691,
+          "page": 23,
+          "score": 0.7794,
           "cited": false,
-          "image": "state_of_the_birds_2009_us_p26_2.png"
+          "image": "state_of_the_birds_2009_us_p23_1.png"
         }
       ]
     }

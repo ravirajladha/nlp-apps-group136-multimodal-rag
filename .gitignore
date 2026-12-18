@@ -1,5 +1,9 @@
 .venv/
 __pycache__/
-data/
+data/*
+!data/index/
+data/index/*
+!data/index/caption_cache.json
 *.env
 .env
+*.zip

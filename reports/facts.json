@@ -1,124 +1,161 @@
 {
  "values": {
-  "TEXT": "1,351",
-  "TABLES": 3,
-  "IMAGES": 158,
-  "FROM_PDF": 140,
-  "CAPTIONED": 158,
-  "PYTEST": "<b>20 passed</b> (19 offline, plus 1 live call to gpt-5.4-mini; 38 s in total)",
-  "EVAL_INTRO": "12 hand-written questions, each with the file that should answer it, run through the same search the app uses. The expected file was the <b>top hit in 10 of 12</b> and inside the retrieved evidence in 11 of 12. The one miss is instructive: \"small yellow finch with black wings and cap\" describes the goldfinch plate, but also the yellow-headed blackbird, sapsucker and hooded oriole photos in the reports, which outrank it; asking for \"American goldfinch\" puts the plate first with score 0.82. Descriptions without a name are the hard case for image retrieval.",
-  "LAT_RET": "≈ 81 ms per query once the models are loaded (the first query after start-up spends ~10 s loading MiniLM and CLIP)",
-  "LAT_TOT": "typically 1–5 s",
-  "EXPORT_SUMMARY": "4 questions, average 58.4% text / 41.6% visual; per question: Q1 (all) 67% text / 33% visual; Q2 (text) 100% text / 0% visual; Q3 (visual) 0% text / 100% visual; Q4 (all) 67% text / 33% visual.",
-  "STORAGE_INTRO": "We re-encoded the 158 images in our index to see what the proposal saves. Today they are stored as PNG after downscaling to ≤ 1024 px; the corpus PDFs themselves are 44 MB.",
-  "STORAGE_EFFECT": "A results page shows 4 thumbnails: today that is about 712 KB of PNG, with 256 px WebP thumbnails about 24 KB (30x less), and a repeat visit costs nothing thanks to immutable caching. Opening the viewer fetches a 24 KB WebP instead of a 178 KB PNG. Storage for the view renditions drops 7.4x, and the API servers no longer serve image bytes at all.",
-  "SPECIES": "697",
-  "CH7_RESULT": "All 212 accounts in the eastern book and 485 of 486 in the western book detected; no chunk spans two species. The phoebe answer now says its food is not stated (Figure 5)."
+  "TEXT": "1,355",
+  "TABLES": 2,
+  "IMAGES": 170,
+  "FROM_PDF": 152,
+  "CAPTIONED": 170,
+  "PYTEST": "<b>21 passed</b> (20 offline with a stubbed LLM, plus the live run where every API test calls gpt-5.4-mini; 38 s in total)",
+  "EVAL_INTRO": "16 hand-written questions, each with the specific evidence that should answer it (a named plate, a specific chart page, or a chunk that must contain the species), run through the same search the app uses (<font face='Courier'>scripts/measure.py</font>). Rank is the position inside the matching list (text list or image list), as the UI shows them. The correct evidence was <b>first in 13 of 16</b> and retrieved at all in 15 of 16; missed: Small yellow finch with black wings and cap.",
+  "LAT_RET": "≈ 102 ms per query (mean of 16, median 119 ms) once the models are loaded; the first query after start-up spends ~10 s loading MiniLM and CLIP",
+  "LAT_TOT": "1.9–3.6 s for the 4 questions of the sample session",
+  "EXPORT_SUMMARY": "4 different questions, average 37.5% text / 62.5% visual; per question: Q1 (all) 50% text / 50% visual; Q2 (text) 100% text / 0% visual; Q3 (visual) 0% text / 100% visual; Q4 (all) 0% text / 100% visual.",
+  "STORAGE_INTRO": "We re-encoded the 170 images in our index to see what the proposal saves. Today they are stored after downscaling to ≤ 1024 px (152 PNG extracted or rendered from the PDFs, 18 JPG plates); the corpus PDFs themselves are 44 MB.",
+  "STORAGE_EFFECT": "A results page shows 4 thumbnails: today that is about 726 KB, with 256 px WebP thumbnails about 23 KB (31x less), and a repeat visit costs nothing thanks to immutable caching. Opening the viewer fetches a 25 KB WebP instead of a 182 KB file. Storage for the view renditions drops 7.3x, and the API servers no longer serve image bytes at all.",
+  "SPECIES": "720",
+  "CH7_RESULT": "219 of 219 numbered accounts detected in the eastern book and 501 of 502 in the western book; no chunk spans two species.",
+  "VECTOR_FIGS": 8,
+  "EMBEDDED": 144,
+  "PLATES": 18,
+  "DC_IMAGES": 2,
+  "EVAL_N": 16,
+  "SPECIES_DETAIL": "reed_bird_guide_land_birds_east.txt: 219, reed_western_bird_guide.txt: 501",
+  "RAW_TABLES": 123,
+  "CAND_TABLES": 41,
+  "INGEST": "12 minutes for 25 files on a laptop CPU, captions cached",
+  "LIG_BEFORE": "0.32",
+  "LIG_AFTER": "0.63",
+  "CH8_RESULT": "The Phoebe account is now retrieved (rank 2 in the text list, section 6) and the answer gives its food, insects (Figure 5).",
+  "SPECIES_GAIN": "23"
  },
  "eval_rows": [
   [
    "Question",
    "Filter",
-   "Expected source",
-   "Found in"
+   "Correct evidence",
+   "Rank"
   ],
   [
    "What does a scarlet tanager look like?",
    "all",
-   "scarlet_tanager",
-   "rank 1"
+   "plate scarlet_tanager.jpg",
+   "image #1"
   ],
   [
    "Red bird with a crest and a black face",
    "visual",
-   "cardinal",
-   "rank 3"
+   "plate cardinal.jpg",
+   "image #4"
   ],
   [
    "Parts of a bird: crown, nape, primaries and tail coverts",
    "visual",
-   "topography",
-   "rank 1"
+   "topography diagram",
+   "image #1"
   ],
   [
    "Small yellow finch with black wings and cap",
    "visual",
-   "goldfinch",
+   "plate american_goldfinch.jpg",
    "missed"
   ],
   [
    "Woodpecker with white back drumming on a tree",
    "visual",
-   "woodpecker",
-   "rank 1"
+   "plate southern_downy_woodpecker.jpg",
+   "image #1"
   ],
   [
-   "Where does the phoebe build its nest?",
+   "Where does the phoebe build its nest and what does it eat?",
    "text",
-   "reed_",
-   "rank 1"
+   "Phoebe account, eastern guide (Sayornis phoebe)",
+   "text #2"
   ],
   [
    "How many bird species in the United States are declining?",
    "all",
-   "state_of_the_birds",
-   "rank 1"
+   "a State of the Birds text chunk",
+   "text #1"
   ],
   [
    "Grassland birds population trend chart",
    "visual",
-   "state_of_the_birds",
-   "rank 1"
+   "vector chart 2009 p.5 or p.8 (grassland indicator)",
+   "image #1"
+  ],
+  [
+   "Which habitats have the most bird species of conservation concern?",
+   "visual",
+   "bar chart 2009 p.4",
+   "image #1"
+  ],
+  [
+   "How much have Arctic-nesting geese increased since 1968?",
+   "visual",
+   "chart 2009 p.16",
+   "image #1"
+  ],
+  [
+   "Population trend and current numbers of the Hawaiian Goose (Nene)",
+   "visual",
+   "table 2009 p.28",
+   "text #1"
   ],
   [
    "Which birds can be seen at the Freeland boardwalk?",
    "all",
-   "freeland",
-   "rank 1"
+   "Freeland guide text",
+   "text #1"
+  ],
+  [
+   "Birds of the national parks around Washington DC",
+   "visual",
+   "DC parks brochure image",
+   "image #1"
   ],
   [
    "Tips for observing birds with binoculars",
    "text",
-   "observing",
-   "rank 1"
+   "NPS observing handout",
+   "text #1"
   ],
   [
    "Canada jay description and range",
    "all",
-   "canada_jay or reed_",
-   "rank 1"
+   "Canada Jay account in a Reed guide",
+   "text #1"
   ],
   [
    "Song of the oven-bird",
    "text",
-   "reed_",
-   "rank 1"
+   "Oven-bird account in a Reed guide",
+   "text #1"
   ]
  ],
  "storage_rows": [
   [
-   "Rendition (measured on our 158 images)",
+   "Rendition (measured on our 170 images)",
    "Total",
    "Average per image",
-   "vs PNG today"
+   "vs today"
   ],
   [
-   "PNG ≤ 1024 px (current)",
-   "28.8 MB",
-   "178 KB",
+   "Today: PNG/JPG ≤ 1024 px",
+   "31.6 MB",
+   "182 KB",
    "1x"
   ],
   [
    "WebP quality 82, ≤ 1024 px (viewer / LLM)",
-   "3.9 MB",
-   "24 KB",
-   "7.4x smaller"
+   "4.3 MB",
+   "25 KB",
+   "7.3x smaller"
   ],
   [
    "WebP quality 70, 256 px thumbnail (result cards)",
    "1.0 MB",
    "6 KB",
-   "30x smaller"
+   "31x smaller"
   ]
  ]
 }
