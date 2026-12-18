@@ -21,7 +21,8 @@ from reportlab.platypus import (Image, KeepTogether, PageBreak, Paragraph, Prefo
 
 HERE = Path(__file__).resolve().parent
 SHOTS = HERE / "screenshots"
-TEAM = ["Ravi Raj Ladha", "Sanchit Bathla", "Rajendra Prasad J", "Vijayendra Chaudhary"]
+TEAM = [("Ravi Raj Ladha", "2025AA05974"), ("Sanchit Bathla", "2025AA05922"),
+        ("Rajendra Prasad J", "2022AC05451"), ("Vijayendra Chaudhary", "2025AB05019")]
 COURSE = "NLP Applications (S1-26_AIMLCZG519) · Assignment 1 (GS-6)"
 REPO = "https://github.com/ravirajladha/nlp-apps-group136-multimodal-rag"
 
@@ -96,7 +97,7 @@ def cover(title, subtitle, extra=None):
     out = [Spacer(1, 2.2 * cm), P(title, TITLE), P(subtitle, SUB), Spacer(1, 0.4 * cm),
            P(COURSE, BODY), P("<b>Group 136</b> · Domain: Books &amp; Illustrated Guides (bird field guides "
                              "and bird reports)", BODY), Spacer(1, 0.3 * cm)]
-    out.append(table([["Team member"]] + [[m] for m in TEAM], [0.5]))
+    out.append(table([["Team member", "Registration no."]] + [[m, r] for m, r in TEAM], [0.4, 0.25]))
     out += [Spacer(1, 0.3 * cm), P(f"Code: <link href='{REPO}' color='#2f6b4f'>{REPO}</link> · "
                                    "Submitted 20-Dec-2026", SMALL)]
     if extra:
@@ -846,7 +847,7 @@ def survey():
             "means for our system. Section 3 compares the papers and section 4 draws the lessons and open "
             "problems. The ten papers were split across the team (at least two each):"),
           table([["Team member", "Papers reviewed"]] +
-                [[m, ", ".join(f"{p['short']} [{i}]" for i, p in enumerate(PAPERS, 1) if p["by"] == m)] for m in TEAM],
+                [[m, ", ".join(f"{p['short']} [{i}]" for i, p in enumerate(PAPERS, 1) if p["by"] == m)] for m, _ in TEAM],
                 [0.35, 0.65]),
           P("2. Paper reviews", H1)]
     for i, p in enumerate(PAPERS, 1):
