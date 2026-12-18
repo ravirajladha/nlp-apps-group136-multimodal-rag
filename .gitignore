@@ -7,3 +7,4 @@ data/index/*
 *.env
 .env
 *.zip
+remote_lab_logs/
